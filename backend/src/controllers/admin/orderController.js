@@ -1,0 +1,121 @@
+const Order = require('../../models/orderModel');
+const orderService = require('../../services/orderService');
+const { ORDER_STATUSES } = require('../../utils/helpers');
+const { readList } = require('../../utils/listQuery');
+const Setting = require('../../models/settingModel');
+const Shipments = require('../../services/shipmentService');
+const { adminMay } = require('../../middleware/auth');
+
+// The order :id, when this login may open it (a shop's own login: its shop's only), else null
+const orderFor = async (req) => {
+  const order = await Order.findById(Number(req.params.id));
+  return adminMay(req, order) ? order : null;
+};
+
+// An order with all its lines, the shop's own parcels (`shipments`: what the admin sends) and the
+// sellers' (`seller_shipments`: what each seller sends, and how far they have got)
+const detail = async ({ invoice_suppliers, ...order }) => {
+  const items = await Order.items(order.id);
+  const shipments = (await Shipments.shopShipments(order, items, await Setting.all(order.store))).map(Shipments.shown);
+  const sellerShipments = (await Shipments.sellersParcels(order, items)).map(Shipments.shown);
+  return { ...order, items, shipments, seller_shipments: sellerShipments, invoice: await Order.invoiceFor({ ...order, invoice_suppliers }, items) };
+};
+
+// The orders of the shop being managed (req.store) under ?filter (see Order.FILTERS), or with
+// ?customer=<id> all of one customer's orders (in the shop being managed only, for a shop's own login). ?q searches them; with ?page (and ?limit) the
+// answer is one page: { rows, total, all, page, limit }.
+exports.list = async (req, res) => {
+  const customer = Number(req.query.customer) || null;
+  // ?lines=1: with each order's lines (downloading the list)
+  res.json(await Order.search({ filter: req.query.filter, store: req.store, customer, onlyStore: !!req.shopOnly, lines: req.query.lines === '1' }, readList(req.query)));
+};
+
+// { total, paid, processing, shipped, delivered, cancelled, unpaid, processingValue, unpaidValue, currency }
+exports.counts = async (req, res) => res.json({ ...await Order.filterCounts(req.store), currency: (await Setting.all(req.store)).currency });
+
+exports.show = async (req, res) => {
+  const order = await orderFor(req);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  res.json(await detail(order));
+};
+
+exports.setStatus = async (req, res) => {
+  const order = await orderFor(req);
+  const status = (req.body || {}).status;
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  if (!ORDER_STATUSES.includes(status) || status === 'awaiting_payment') {
+    return res.status(422).json({ error: 'Choose a valid status' });
+  }
+  if (order.payment_status !== 'paid' && status !== 'cancelled') {
+    return res.status(422).json({ error: 'An unpaid order can only be cancelled' });
+  }
+  await Order.setStatus(order, status);
+  res.json(await detail(await Order.findById(order.id)));
+};
+
+// Ask the payment provider again, for orders where the customer paid but never came back to the site
+exports.verifyPayment = async (req, res) => {
+  const order = await orderFor(req);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  try {
+    const checked = await orderService.checkPayment(order);
+    // `payment_check.note` says why it is still not paid
+    res.json({ ...(await detail(checked.order)), payment_check: { paid: checked.order.payment_status === 'paid', note: checked.note } });
+  } catch (err) {
+    console.error('Could not check payment:', err.message);
+    // A link made with other keys (test keys before live ones, say) is unknown to the provider
+    const otherKeys = /does not exist|not found/i.test(err.message) ? ' The payment may have been started with different payment keys (for example test keys before the live ones were set).' : '';
+    res.status(502).json({ error: `Could not check this payment with the payment provider (${err.message}).${otherKeys}` });
+  }
+};
+
+// ---- Shipment (services/shipmentService.js) ----
+
+// Runs one of the shipment service's actions on the order, then answers with the order as it is now
+const act = (work) => async (req, res) => {
+  const order = await orderFor(req);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  try {
+    await work(order, req.body || {});
+  } catch (err) {
+    if (!(err instanceof Shipments.Refused)) throw err;
+    return res.status(err.status).json({ error: err.message, ...(err.errors ? { errors: err.errors } : {}) });
+  }
+  res.json(await detail(await Order.findById(order.id)));
+};
+
+// Step 1: enter one of the shop's parcels in Shiprocket ({ key }: which; nothing is charged yet)
+exports.createShipment = act((order, body) => Shipments.createShipment(order, body.key));
+
+// Step 2: book a courier for one of the shop's parcels ({ key, courier_id }), charged to the
+// shop's Shiprocket wallet
+exports.assignAwb = act((order, body) => Shipments.bookCourier(order, body));
+
+// Sent without Shiprocket: by the shop itself ({ method: 'direct', note }) or with a courier the
+// shop booked itself ({ method: 'other', courier, awb, tracking_url })
+exports.sendManually = act((order, body) => Shipments.sendManually(order, body, null));
+
+// What each courier would charge to send this order, parcel by parcel
+exports.rates = async (req, res) => {
+  const order = await orderFor(req);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  try {
+    res.json(await Shipments.rates(order));
+  } catch (err) {
+    if (!(err instanceof Shipments.Refused)) throw err;
+    res.status(err.status).json({ error: err.message });
+  }
+};
+
+// Where a parcel is, from the courier: ?awb= one of the order's tracking numbers (its first when
+// left out). A courier booked directly is not asked: its tracking page is given instead.
+exports.trackShipment = async (req, res) => {
+  const order = await orderFor(req);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  try {
+    res.json(await Shipments.track(order, req.query.awb));
+  } catch (err) {
+    if (!(err instanceof Shipments.Refused)) throw err;
+    res.status(err.status).json({ error: err.message });
+  }
+};

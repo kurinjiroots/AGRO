@@ -1,0 +1,357 @@
+# Tests, builds and deploys the Agro shop's sites (kurinjiagro.com, its admin and seller panels and
+# its API) to the VPS. Every push to main goes live once the checks pass; pull requests are only
+# checked. It can also be run by hand from the Actions tab ("Run workflow").
+#
+# The Agro shop is a project of its own since 10 Dec 2026 (Kurinji Roots is another, on the same
+# server). It runs as its own app (/var/www/agrokurinji/app, port 3100, the PM2 app "agrokurinji")
+# on its own database (agrokurinji), filled once from the database both shops shared.
+#
+# One-time setup of the server (deploy/setup-server.sh) and of the repository secrets: DEPLOY.md.
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time. A newer push waits for the running one rather than cutting it off.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+
+      # The tests run their own throwaway MongoDB (mongodb-memory-server); keep its download
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
+
+      - name: Build the four sites
+        run: npm run build --prefix frontend
+
+      # Starts a throwaway MongoDB and the server on it, and checks both shops, the panels and
+      # the domains (backend/test/e2e.js). Nothing is deployed if any check fails.
+      - name: End-to-end checks
+        run: npm test --prefix backend
+
+      - name: Keep the built sites for the deploy
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  deploy:
+    name: Deploy to the VPS
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://kurinjiagro.com
+    env:
+      # Where the app lives on the server (the folder holding backend/ and frontend/), made by
+      # deploy/setup-server.sh, and run by PM2 as the deploy user under the name SERVICE. Another
+      # folder, name or port: the DEPLOY_PATH, SERVICE_NAME and APP_PORT variables under
+      # Settings › Secrets and variables › Actions › Variables.
+      APP_DIR: ${{ vars.DEPLOY_PATH || '/var/www/agrokurinji/app' }}
+      SERVICE: ${{ vars.SERVICE_NAME || 'agrokurinji' }}
+      APP_PORT: ${{ vars.APP_PORT || '3100' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+        run: |
+          if [ -z "$SSH_KEY" ] || [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ]; then
+            echo "::error::Add the VPS_HOST, VPS_USER and VPS_SSH_KEY secrets (see DEPLOY.md)."
+            exit 1
+          fi
+          # Secrets pasted on Windows can carry \r line endings or stray spaces, which break the key
+          VPS_HOST=$(printf '%s' "$VPS_HOST" | tr -d '[:space:]')
+          VPS_USER=$(printf '%s' "$VPS_USER" | tr -d '[:space:]')
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          else
+            echo "::warning::VPS_KNOWN_HOSTS is not set, so the server's key is trusted as found now. Add it (see DEPLOY.md)."
+            ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" > ~/.ssh/known_hosts
+          fi
+          printf 'Host vps\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  BatchMode yes\n  ConnectTimeout 20\n  ServerAliveInterval 30\n' \
+            "$VPS_HOST" "$VPS_USER" "$VPS_PORT" > ~/.ssh/config
+
+      # Signs in once before anything is sent, and says in plain words what is wrong if it cannot
+      - name: Check the server connection
+        id: connect
+        run: |
+          if out=$(ssh vps 'echo "Signed in as $(whoami) on $(hostname)"' 2>&1); then
+            echo "$out"
+            exit 0
+          fi
+          echo "$out"
+          case "$out" in
+            *"Host key verification failed"*|*"IDENTIFICATION HAS CHANGED"*|*"No ED25519 host key is known"*|*"host key is known"*)
+              echo "::error::The server's key does not match VPS_KNOWN_HOSTS. Set VPS_KNOWN_HOSTS to everything printed by: ssh-keyscan <the same address as VPS_HOST>" ;;
+            *"Load key"*|*"invalid format"*|*"libcrypto"*|*"passphrase"*)
+              echo "::error::VPS_SSH_KEY is not a usable private key. Paste the whole private key file (with its BEGIN and END lines). It must have no passphrase." ;;
+            *"Permission denied"*)
+              echo "::error::The server refused the key for VPS_USER. Put the public half of VPS_SSH_KEY (the .pub file) in that user's ~/.ssh/authorized_keys on the server, and check VPS_USER." ;;
+            *"timed out"*|*"Connection refused"*|*"No route to host"*|*"Could not resolve"*)
+              echo "::error::Could not reach VPS_HOST on the SSH port. Check VPS_HOST, the VPS_PORT variable and the server's firewall (GitHub's servers must be allowed in)." ;;
+            *)
+              echo "::error::Could not sign in to the server: $(printf '%s' "$out" | tail -n 1)" ;;
+          esac
+          exit 1
+
+      # The app's folder and settings are made once by deploy/setup-server.sh, run on the server as
+      # root (DEPLOY.md). Until then nothing is sent: the script is put in the deploy user's home
+      # folder, ready to run, and the deploy stops, saying so.
+      - name: Check the server is set up for the Agro shop
+        run: |
+          scp -q deploy/setup-server.sh vps:agrokurinji-setup.sh
+          if ssh vps "test -f '$APP_DIR/backend/.env' && test -w '$APP_DIR'"; then
+            echo "The server is set up for the Agro shop ($APP_DIR)."
+            exit 0
+          fi
+          echo "::error::The server is not set up for the Agro shop yet. Sign in to the server (ssh deploy@64.247.186.38) and run once: sudo bash ~/agrokurinji-setup.sh  (DEPLOY.md, 'Setting up the server'). Then run this deploy again (Actions › Test and deploy › Run workflow)."
+          exit 1
+
+      # The server keeps its own backend/.env and database (outside the app folder, see DEPLOY.md);
+      # neither is ever sent from here, nor deleted.
+      - name: Upload the code and the built sites
+        run: |
+          ssh vps "mkdir -p '$APP_DIR/backend' '$APP_DIR/frontend/dist' '$APP_DIR/.deploy-backups'"
+          # Every file this deploy replaces or removes is kept in .deploy-backups/<time>, so a deploy
+          # can be undone by copying them back (the last 5 deploys are kept)
+          BACKUP="$APP_DIR/.deploy-backups/$(date -u +%Y%m%d-%H%M%S)"
+          # Kept on the server: its settings (.env files), photos and data, PM2 config and logs
+          rsync -az --delete-after --delay-updates --backup --backup-dir="$BACKUP/backend" \
+            --exclude '/node_modules/' --exclude '/data/' --exclude '/.env' --exclude '/.env.*' --exclude '/test/' \
+            --exclude '/ecosystem.config.*' --exclude '/logs/' --exclude '*.log' \
+            backend/ "vps:$APP_DIR/backend/"
+          rsync -az --delete-after --delay-updates --backup --backup-dir="$BACKUP/frontend-dist" \
+            frontend/dist/ "vps:$APP_DIR/frontend/dist/"
+          ssh vps "ls -1dt '$APP_DIR/.deploy-backups'/*/ 2>/dev/null | tail -n +6 | xargs -r rm -rf"
+          echo "Replaced and removed files are kept on the server in $BACKUP"
+
+      # Settings kept as repository secrets (Settings › Secrets and variables › Actions) are written
+      # into the server's backend/.env, so they can be set without signing in to the server: the
+      # two mailboxes for emails (orders; registration and offers), the sales inbox, the WhatsApp Cloud API,
+      # Shiprocket, the Razorpay keys (see DEPLOY.md). Only the secrets
+      # that exist are written, each replacing its own line; the rest of .env stays as it is. The
+      # values go through the SSH connection's input, never on a command line or in the log.
+      # In this repository the plain names (SMTP_USER, RAZORPAY_LIVE_KEY_ID, ...) are the Agro shop's
+      # own; the same names with AGRO_ in front work too. They replace those the server's .env was
+      # first made with (a copy of Kurinji Roots' settings, deploy/setup-server.sh).
+      - name: Server settings from GitHub secrets
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          SMTP_OFFERS_USER: ${{ secrets.SMTP_OFFERS_USER }}
+          SMTP_OFFERS_PASSWORD: ${{ secrets.SMTP_OFFERS_PASSWORD }}
+          MAIL_OFFERS_FROM: ${{ secrets.MAIL_OFFERS_FROM }}
+          SALES_MAIL_USER: ${{ secrets.SALES_MAIL_USER }}
+          SALES_MAIL_PASSWORD: ${{ secrets.SALES_MAIL_PASSWORD }}
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          SHIPROCKET_EMAIL: ${{ secrets.SHIPROCKET_EMAIL }}
+          SHIPROCKET_PASSWORD: ${{ secrets.SHIPROCKET_PASSWORD }}
+          SHIPROCKET_MODE: ${{ secrets.SHIPROCKET_MODE }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_TEST_KEY_ID: ${{ secrets.RAZORPAY_TEST_KEY_ID }}
+          RAZORPAY_TEST_KEY_SECRET: ${{ secrets.RAZORPAY_TEST_KEY_SECRET }}
+          RAZORPAY_LIVE_KEY_ID: ${{ secrets.RAZORPAY_LIVE_KEY_ID }}
+          RAZORPAY_LIVE_KEY_SECRET: ${{ secrets.RAZORPAY_LIVE_KEY_SECRET }}
+          # A shop's own Razorpay keys and Shiprocket login, when it has them (DEPLOY.md)
+          AGRO_RAZORPAY_TEST_KEY_ID: ${{ secrets.AGRO_RAZORPAY_TEST_KEY_ID }}
+          AGRO_RAZORPAY_TEST_KEY_SECRET: ${{ secrets.AGRO_RAZORPAY_TEST_KEY_SECRET }}
+          AGRO_RAZORPAY_LIVE_KEY_ID: ${{ secrets.AGRO_RAZORPAY_LIVE_KEY_ID }}
+          AGRO_RAZORPAY_LIVE_KEY_SECRET: ${{ secrets.AGRO_RAZORPAY_LIVE_KEY_SECRET }}
+          AGRO_SHIPROCKET_EMAIL: ${{ secrets.AGRO_SHIPROCKET_EMAIL }}
+          AGRO_SHIPROCKET_PASSWORD: ${{ secrets.AGRO_SHIPROCKET_PASSWORD }}
+          AGRO_CONTACT_PHONE: ${{ secrets.AGRO_CONTACT_PHONE }}
+          AGRO_CONTACT_EMAIL: ${{ secrets.AGRO_CONTACT_EMAIL }}
+          AGRO_SALES_EMAIL: ${{ secrets.AGRO_SALES_EMAIL }}
+          AGRO_WHATSAPP_NUMBER: ${{ secrets.AGRO_WHATSAPP_NUMBER }}
+          AGRO_SMTP_USER: ${{ secrets.AGRO_SMTP_USER }}
+          AGRO_SMTP_PASSWORD: ${{ secrets.AGRO_SMTP_PASSWORD }}
+          AGRO_MAIL_FROM: ${{ secrets.AGRO_MAIL_FROM }}
+          AGRO_SMTP_OFFERS_USER: ${{ secrets.AGRO_SMTP_OFFERS_USER }}
+          AGRO_SMTP_OFFERS_PASSWORD: ${{ secrets.AGRO_SMTP_OFFERS_PASSWORD }}
+          AGRO_MAIL_OFFERS_FROM: ${{ secrets.AGRO_MAIL_OFFERS_FROM }}
+          AGRO_SALES_MAIL_USER: ${{ secrets.AGRO_SALES_MAIL_USER }}
+          AGRO_SALES_MAIL_PASSWORD: ${{ secrets.AGRO_SALES_MAIL_PASSWORD }}
+          AGRO_WHATSAPP_TOKEN: ${{ secrets.AGRO_WHATSAPP_TOKEN }}
+          AGRO_WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.AGRO_WHATSAPP_PHONE_NUMBER_ID }}
+        run: |
+          : > /tmp/settings
+          for key in SMTP_USER SMTP_PASSWORD MAIL_FROM SMTP_OFFERS_USER SMTP_OFFERS_PASSWORD MAIL_OFFERS_FROM SALES_MAIL_USER SALES_MAIL_PASSWORD WHATSAPP_TOKEN WHATSAPP_PHONE_NUMBER_ID SHIPROCKET_EMAIL SHIPROCKET_PASSWORD SHIPROCKET_MODE RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_TEST_KEY_ID RAZORPAY_TEST_KEY_SECRET RAZORPAY_LIVE_KEY_ID RAZORPAY_LIVE_KEY_SECRET AGRO_RAZORPAY_TEST_KEY_ID AGRO_RAZORPAY_TEST_KEY_SECRET AGRO_RAZORPAY_LIVE_KEY_ID AGRO_RAZORPAY_LIVE_KEY_SECRET AGRO_SHIPROCKET_EMAIL AGRO_SHIPROCKET_PASSWORD AGRO_CONTACT_PHONE AGRO_CONTACT_EMAIL AGRO_SALES_EMAIL AGRO_WHATSAPP_NUMBER AGRO_SMTP_USER AGRO_SMTP_PASSWORD AGRO_MAIL_FROM AGRO_SMTP_OFFERS_USER AGRO_SMTP_OFFERS_PASSWORD AGRO_MAIL_OFFERS_FROM AGRO_SALES_MAIL_USER AGRO_SALES_MAIL_PASSWORD AGRO_WHATSAPP_TOKEN AGRO_WHATSAPP_PHONE_NUMBER_ID do
+            value=$(printenv "$key" | tr -d '\r' || true)
+            if [ -n "$value" ]; then printf '%s %s\n' "$key" "$(printf '%s' "$value" | base64 -w0)" >> /tmp/settings; fi
+          done
+          if [ ! -s /tmp/settings ]; then
+            echo "No settings secrets, so backend/.env is left as it is."
+          else
+            ssh vps "cd '$APP_DIR/backend' && node scripts/set-env.js" < /tmp/settings
+          fi
+          rm -f /tmp/settings
+
+      # Restarts the app however the server runs it: the PM2 app started from this folder (started
+      # here the first time, as SERVICE), or else the systemd service SERVICE. The first start fills
+      # the Agro shop's database (backend/src/config/importShop.js).
+      - name: Install and restart
+        run: |
+          cat > /tmp/restart.sh <<'REMOTE'
+          set -e
+          cd "$APP_DIR/backend"
+          npm ci --omit=dev --no-audit --no-fund
+          if command -v pm2 >/dev/null 2>&1; then
+            id=$(pm2 jlist 2>/dev/null | node -e '
+              let s = ""; process.stdin.on("data", (d) => { s += d; }).on("end", () => {
+                let list = []; try { list = JSON.parse(s.slice(s.indexOf("["))); } catch {}
+                const dir = process.argv[1];
+                const app = list.find((p) => { const e = p.pm2_env || {}; return [e.pm_cwd, e.pm_exec_path].some((x) => x && x.startsWith(dir)); });
+                if (app) console.log(app.pm_id);
+              });' "$APP_DIR/backend")
+            if [ -n "$id" ]; then
+              pm2 restart "$id" --update-env
+              pm2 save >/dev/null
+              echo "Restarted PM2 app $id"
+              exit 0
+            fi
+          fi
+          if systemctl cat "$SERVICE" >/dev/null 2>&1; then
+            sudo -n systemctl restart "$SERVICE" && echo "Restarted the $SERVICE service" && exit 0
+            echo "::error::The $SERVICE service exists but this user may not restart it without a password. Allow it (DEPLOY.md, the sudoers line)."
+            exit 1
+          fi
+          if command -v pm2 >/dev/null 2>&1; then
+            pm2 start server.js --name "$SERVICE" --cwd "$APP_DIR/backend" --time
+            pm2 save >/dev/null
+            echo "Started the PM2 app $SERVICE"
+            exit 0
+          fi
+          echo "::error::No app to restart: PM2 is not installed for this user and there is no $SERVICE service."
+          exit 1
+          REMOTE
+          ssh vps "APP_DIR='$APP_DIR' SERVICE='$SERVICE' bash -s" < /tmp/restart.sh
+
+      # A lost password: with the repository secret ADMIN_RESET_PASSWORD set, admin@agrinanban.com
+      # and the seller-panel login sales@agrinanban.com get it (backend/scripts/set-password.js).
+      # It goes to the server through the SSH connection's input, so it is never in a log or on a
+      # command line. Each password is applied once, so the secret can stay without undoing a
+      # password changed later in the admin panel; deleting it afterwards is tidier.
+      - name: Reset the sign-in password (only with the ADMIN_RESET_PASSWORD secret)
+        env:
+          RESET_PASSWORD: ${{ secrets.ADMIN_RESET_PASSWORD }}
+        run: |
+          if [ -z "$RESET_PASSWORD" ]; then
+            echo "No ADMIN_RESET_PASSWORD secret, so no password is reset."
+            exit 0
+          fi
+          printf '%s\n' "$RESET_PASSWORD" | ssh vps "cd '$APP_DIR/backend' && node scripts/set-password.js"
+
+      # The app answers for each of its addresses (straight, and through nginx and HTTPS). Only the
+      # app's own lines about filling its database are shown when it does not start, as a public
+      # repository's run pages are public.
+      - name: Check every site answers
+        run: |
+          ok=0
+          for i in $(seq 1 40); do
+            if ssh vps "curl -fsS -o /dev/null -H 'Host: kurinjiagro.com' http://127.0.0.1:$APP_PORT/api/store"; then ok=1; break; fi
+            sleep 3
+          done
+          if [ "$ok" != 1 ]; then
+            echo "::error::The Agro shop's app did not answer after the restart. Why, from its log:"
+            ssh vps "tail -q -n 300 ~/.pm2/logs/$SERVICE-error*.log 2>/dev/null | grep -E 'Could not|IMPORT_FROM|SHOP|already has records|MONGODB' | tail -n 10" || true
+            exit 1
+          fi
+          for host in kurinjiagro.com admin.kurinjiagro.com seller.kurinjiagro.com api.kurinjiagro.com; do
+            ssh vps "curl -sS -o /dev/null -w '$host %{http_code}\n' -H 'Host: $host' http://127.0.0.1:$APP_PORT/"
+          done
+          # Through nginx it must be this app (its API's sign of life names it): an earlier nginx site
+          # for the domain (made by hand) sent it to Kurinji Roots' app, which knows the Agro shop too
+          body=$(ssh vps "curl -fsS --max-time 20 https://kurinjiagro.com/api/store" 2>/dev/null || true)
+          api=$(ssh vps "curl -fsS --max-time 20 https://api.kurinjiagro.com/" 2>/dev/null || true)
+          if printf '%s' "$body" | grep -q '"store":"agro"' && printf '%s' "$api" | grep -q 'Kurinji Roots Agro API'; then
+            echo "https://kurinjiagro.com answers as the Agro shop."
+          elif [ -n "$body" ]; then
+            echo "::warning::https://kurinjiagro.com answers, but not as the Agro shop: nginx sends it to another app. Run deploy/setup-server.sh on the server again (DEPLOY.md)."
+          else
+            echo "::warning::https://kurinjiagro.com does not answer through nginx yet: run deploy/setup-server.sh on the server (DEPLOY.md)."
+          fi
+
+      # Only when a deploy fails after signing in: what the server has (where the app runs, how it
+      # is started, which ports, what this user may do), shown on the run's summary page so the
+      # cause can be found without signing in to the server. Read-only. A public repository's run
+      # pages are public, so it lists folders, services and ports only, never settings or passwords.
+      - name: Describe the server (only when the deploy fails)
+        if: failure() && steps.connect.outcome == 'success'
+        run: |
+          cat > /tmp/describe.sh <<'REMOTE'
+          echo "== signed in as: $(id -un) (groups: $(id -Gn))"
+          echo "== tools: node $(node -v 2>/dev/null || echo missing), npm $(command -v npm >/dev/null && echo ok || echo missing), rsync $(command -v rsync >/dev/null && echo ok || echo missing), pm2 $(command -v pm2 >/dev/null && echo yes || echo no)"
+          if sudo -n true 2>/dev/null; then echo "== sudo: yes, without a password"
+          else echo "== sudo rules for systemctl:"; sudo -n -l 2>/dev/null | grep -i systemctl | sed 's/^ */   /' || echo "   none (or a password is needed)"; fi
+          echo "== node and pm2 processes (user pid folder command)"
+          for p in $(pgrep -x node; pgrep -f PM2); do
+            u=$(ps -o user= -p "$p"); c=$(ps -o args= -p "$p" | awk '{print $1, $2}' | cut -c1-80)
+            d=$(readlink "/proc/$p/cwd" 2>/dev/null || echo "(another user's)")
+            echo "   $u $p $d $c"
+          done
+          echo "== services"
+          systemctl list-units --type=service --all --no-legend --plain 2>/dev/null | awk '{print $1}' | grep -iE "kurinji|agri|node|pm2|shop" | while read -r s; do
+            echo "   $s: $(systemctl is-active "$s")"
+            systemctl cat "$s" 2>/dev/null | grep -E "^(User|WorkingDirectory|ExecStart)=" | sed 's/^/      /'
+          done
+          echo "== listening ports: $(ss -ltnH 2>/dev/null | awk '{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ')"
+          echo "== nginx sends requests to:"; grep -rhoE "proxy_pass [^;]+" /etc/nginx/sites-enabled/ 2>/dev/null | sort -u | sed 's/^/   /'
+          echo "== app folders (with a server.js) and whether this user can write to them:"
+          find /srv /var/www /opt /home -maxdepth 5 -name server.js -not -path "*/node_modules/*" 2>/dev/null | while read -r f; do
+            d=$(dirname "$f"); w=no; [ -w "$d" ] && w=yes; echo "   $d (owner $(stat -c %U "$d"), writable: $w)"
+          done
+          echo "== /srv and /var/www:"; ls -ld /srv /srv/* /var/www /var/www/* 2>/dev/null | awk '{print "   " $3 " " $NF}'
+          REMOTE
+          out=$(ssh vps 'bash -s' < /tmp/describe.sh 2>&1) || true
+          echo "$out"
+          # On the summary page too (newlines encoded the way GitHub expects)
+          echo "::notice title=Server details::$(printf '%s' "$out" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\r/%0D/g;s/\n/%0A/g')"

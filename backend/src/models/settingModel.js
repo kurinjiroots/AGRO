@@ -1,0 +1,200 @@
+// Store settings, one record per setting: { _id: key, value } (values are text, as entered).
+// Every setting below is each shop's own (PER_STORE).
+const { col } = require('../config/db');
+const { SHOP, SHOPS } = require('../config/sites');
+
+// Money settings (shipping_fee, free_shipping_over) are stored in minor units, like prices.
+const DEFAULTS = {
+  store_name: 'Kurinji Roots Agro',
+  tagline: 'Quality seeds, fertilizers and farm supplies delivered to your door.',
+  currency: 'INR',
+  shipping_fee: '2500',
+  free_shipping_over: '50000',
+  contact_email: '',
+  contact_phone: '',
+  // The number shoppers chat with on WhatsApp (the chat button); empty uses contact_phone
+  whatsapp: '',
+  // Where businesses write for bulk and trade orders (shown beside the contact email)
+  sales_email: '',
+  // Printed on invoices: the registered business name (empty uses the shop's name), its address,
+  // GSTIN and FSSAI licence number (for food), as the supplier of the store's own products
+  legal_name: '',
+  store_address: '',
+  gstin: '',
+  fssai: '',
+  // What the shop's invoice numbers start with (INV-2026-00042), so each shop's invoices are a
+  // series of their own. An invoice keeps the prefix it was issued with (invoiceService).
+  invoice_prefix: 'INV',
+  // Tax: whether it is charged, what it is called, the usual rate in percent, whether listed
+  // prices already include it, and the state the store sells from (decides CGST+SGST or IGST)
+  tax_enabled: '0',
+  tax_label: 'GST',
+  tax_rate: '0',
+  // The rates a product can be given, as JSON: [{ name, rate }]. tax_rate above is the one
+  // used by products that have none of their own.
+  tax_rates: JSON.stringify([0, 5, 12, 18, 28].map((rate) => ({ name: `GST ${rate}%`, rate }))),
+  tax_inclusive: '1',
+  store_state: '',
+  // Delivery (each shop its own): 'flat' charges shipping_fee everywhere; 'shiprocket' asks Shiprocket for the rate to
+  // the customer's pincode and refuses pincodes no courier serves. The shop's parcels leave from
+  // pickup_pincode (in pickup_city, pickup_state, shown to shoppers as where it ships from), from
+  // the pickup address Shiprocket knows as pickup_location; sellers' parcels from their own
+  // pickup address. A product without a weight of its own counts as default_weight grams.
+  delivery_mode: 'flat',
+  pickup_pincode: '',
+  pickup_location: 'Primary',
+  pickup_city: '',
+  pickup_state: '',
+  default_weight: '500',
+  // The store's share of what a seller sells, in percent, unless the seller has their own rate
+  commission_rate: '10',
+  // Google search (Settings › Google search): the home page's own title and description in search
+  // results (empty: made from the tagline and the categories, src/seo.js), and the code Google
+  // Search Console gives to show the shop is ours (its "HTML tag" way of verifying)
+  seo_title: '',
+  seo_description: '',
+  google_verification: '',
+  // Whether shoppers can place orders on the website (Settings › Online orders), each shop on its
+  // own, as each can have its own payment gateway account. Off until it takes real payments:
+  // meanwhile shoppers can browse and fill their carts, but checkout is closed and no order can be
+  // placed or paid for.
+  orders_open: '0',
+  // Test or live (Settings › Online orders), each shop on its own. payment_mode picks the payment
+  // gateway's test keys (no real money) or its live keys (the shop's own keys where it has them:
+  // paymentService); shipping_mode whether couriers are really booked with Shiprocket (the shop's
+  // own account where it has one: shiprocketService). Both start in test: going live is the
+  // admin's own step.
+  payment_mode: 'test',
+  shipping_mode: 'test',
+  // Emails of the customers who can always order in the shop, even while online orders are off or
+  // payments are in test: for trying the checkout on the real site. Never sent to shoppers.
+  test_customers: '',
+};
+
+// The business's own contact details. Set in .env (CONTACT_PHONE, CONTACT_EMAIL, SALES_EMAIL,
+// WHATSAPP_NUMBER), they are used everywhere, in both shops, whatever the admin panel says; the
+// admin panel shows them as set in .env. A shop's own in .env, the same names with the shop in
+// front (AGRO_CONTACT_PHONE, HILLS_SALES_EMAIL, …), are used in that shop instead. Without .env,
+// the admin panel's values are used, and where those are empty, these (the details of Kurinji Roots).
+const CONTACT = {
+  contact_phone: { env: 'CONTACT_PHONE', fallback: '8682995445' },
+  contact_email: { env: 'CONTACT_EMAIL', fallback: 'info@kurinjiroots.com' },
+  sales_email: { env: 'SALES_EMAIL', fallback: 'sales@kurinjiroots.com' },
+  whatsapp: { env: 'WHATSAPP_NUMBER', fallback: '' },
+};
+// A contact detail from .env for the shop: its own (AGRO_CONTACT_PHONE), else the shared one, else ''
+const envContact = (key, store) => {
+  const name = CONTACT[key].env;
+  const own = store ? String(process.env[`${store.toUpperCase()}_${name}`] || '').trim() : '';
+  return own || String(process.env[name] || '').trim();
+};
+// The shop's contact settings .env decides (the admin panel cannot change them)
+const fromEnv = (store = SHOP || 'agro') => Object.keys(CONTACT).filter((key) => envContact(key, store));
+
+// Each shop has every setting of its own: name, contact details, currency, tax, invoice details,
+// delivery, commission, online orders and test customers, so the two can be run as entirely
+// separate businesses (asked for on 10 Dec 2026: "need to maintain separate payment gateway and
+// shipping for agro", then "entirely separate needed"). Until then some were shared: each shop
+// starts from what they were (ensureDefaults).
+// Agro's own values stay under the plain key, as before there were two shops; another shop's
+// are kept under "<shop>:<key>", e.g. "hills:store_name". In an app that runs one shop (SHOP,
+// config/sites.js) a setting asked for without a shop is that shop's.
+const PER_STORE = Object.keys(DEFAULTS);
+// What a shop other than Agro starts with, where it should not simply copy Agro
+const STORE_DEFAULTS = {
+  hills: {
+    store_name: 'Kurinji Roots',
+    tagline: 'Fresh produce and goods from the hills, delivered to your door.',
+    // Each shop is its own site to Google
+    seo_title: '',
+    seo_description: '',
+    google_verification: '',
+  },
+};
+
+const keyFor = (key, store) => {
+  const shop = store || SHOP;
+  return shop && shop !== 'agro' && PER_STORE.includes(key) ? `${shop}:${key}` : key;
+};
+
+async function ensureDefaults() {
+  const S = col('settings');
+  for (const [key, value] of Object.entries(DEFAULTS)) await S.updateOne({ _id: key }, { $setOnInsert: { value } }, { upsert: true });
+  // A shop without a value of its own yet starts from its default, or else from Agro's (so the
+  // settings shared until 10 Dec 2026 carry on as they were in both shops)
+  for (const [store, defaults] of Object.entries(STORE_DEFAULTS).filter(([shop]) => SHOPS.includes(shop))) {
+    for (const key of PER_STORE) {
+      const value = defaults[key] ?? (await get(key, 'agro')) ?? DEFAULTS[key];
+      await S.updateOne({ _id: keyFor(key, store) }, { $setOnInsert: { value } }, { upsert: true });
+    }
+  }
+}
+
+// `store` picks that shop's own value of a setting each shop has its own of
+async function get(key, store) {
+  const row = await col('settings').findOne({ _id: keyFor(key, store) });
+  return row ? row.value : undefined;
+}
+
+// The settings of one shop (this app's, or Agro, unless another is named): its own values where it has them,
+// and the shared ones. Shown to its shoppers and edited by the admin.
+async function all(store = SHOP || 'agro') {
+  // `store`: which shop these are, for the services that work per shop (Shiprocket's account, …)
+  const out = { store };
+  const saved = new Map((await col('settings').find().toArray()).map((row) => [row._id, row.value]));
+  for (const key of Object.keys(DEFAULTS)) {
+    const value = saved.get(keyFor(key, store)) ?? saved.get(key);
+    if (value !== undefined) out[key] = value;
+  }
+  out.shipping_fee = Number(out.shipping_fee) || 0;
+  out.free_shipping_over = Number(out.free_shipping_over) || 0;
+  out.tax_enabled = out.tax_enabled === '1';
+  out.orders_open = out.orders_open === '1';
+  out.payment_mode = out.payment_mode === 'live' ? 'live' : 'test';
+  out.shipping_mode = out.shipping_mode === 'live' ? 'live' : 'test';
+  // Only the admin sees who the test customers are (testCustomers below)
+  delete out.test_customers;
+  out.tax_inclusive = out.tax_inclusive !== '0';
+  out.tax_rate = Number(out.tax_rate) || 0;
+  out.commission_rate = Number(out.commission_rate) || 0;
+  out.default_weight = Number(out.default_weight) || 500;
+  // The contact details: from .env (the shop's own there, else the shared ones), else as saved,
+  // else the business's own
+  for (const [key, { fallback }] of Object.entries(CONTACT)) {
+    out[key] = envContact(key, store) || String(out[key] || '').trim() || fallback;
+  }
+  out.contact_from_env = fromEnv(store);
+  try {
+    out.tax_rates = JSON.parse(out.tax_rates).filter((entry) => entry && typeof entry.name === 'string' && Number.isFinite(entry.rate));
+  } catch {
+    out.tax_rates = [];
+  }
+  return out;
+}
+
+// Can shoppers place orders in the shop and pay for them now? (orders_open above)
+const ordersOpen = async (store) => (await get('orders_open', store)) === '1';
+
+// A shop's test or live payments, and test or live delivery (payment_mode, shipping_mode above)
+const paymentMode = async (store) => ((await get('payment_mode', store)) === 'live' ? 'live' : 'test');
+const shippingMode = async (store) => ((await get('shipping_mode', store)) === 'live' ? 'live' : 'test');
+
+// A shop's test customers' emails, as a list (test_customers is kept as typed: one per line)
+const emailsIn = (value) => [...new Set(String(value || '').toLowerCase().split(/[\s,;]+/).filter(Boolean))];
+const testCustomers = async (store) => emailsIn(await get('test_customers', store));
+const isTestCustomer = async (email, store) => !!email && (await testCustomers(store)).includes(String(email).trim().toLowerCase());
+
+async function set(key, value, store) {
+  await col('settings').updateOne({ _id: keyFor(key, store) }, { $set: { value: String(value) } }, { upsert: true });
+}
+
+// Saves `values`. Those each shop has its own of are saved for `store` (Agro if none is named).
+async function setMany(values, store) {
+  const entries = Object.entries(values);
+  if (!entries.length) return;
+  await col('settings').bulkWrite(entries.map(([key, value]) => ({
+    updateOne: { filter: { _id: keyFor(key, store) }, update: { $set: { value: String(value) } }, upsert: true },
+  })));
+}
+
+module.exports = { PER_STORE, CONTACT, fromEnv, ensureDefaults, get, all, set, setMany, ordersOpen, paymentMode, shippingMode, emailsIn, testCustomers, isTestCustomer };

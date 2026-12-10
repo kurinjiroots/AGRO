@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Database files
+backend/data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Runtime files
+*.log
+*.pid
+
+# Build output
+dist/
+build/
+frontend/dist/
+
+# Backups
+backups/
+.deploy-backups/
