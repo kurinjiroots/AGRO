@@ -12,8 +12,8 @@ export const shadows = {
 
 export const ease = 'cubic-bezier(.2,.7,.2,1)';
 
-// Headings use the shop's display face (Agro: a rounded sans-serif, Kurinji Roots: a soft serif);
-// body text stays in Roboto
+// Headings use the shop's display face (Agro's shop: Roman capitals, its panels: a rounded
+// sans-serif, Kurinji Roots: a soft serif)
 export const displayFont = brand.fonts.display;
 
 export const theme = createTheme({
@@ -30,7 +30,7 @@ export const theme = createTheme({
     h1: { fontFamily: displayFont, fontSize: 'clamp(1.6rem, 1.2rem + 1.6vw, 2.1rem)', fontWeight: brand.fonts.headingWeight, lineHeight: 1.2, letterSpacing: brand.fonts.headingSpacing },
     h2: { fontFamily: displayFont, fontSize: '1.35rem', fontWeight: 700, lineHeight: 1.25, letterSpacing: '-.01em' },
     h3: { fontFamily: displayFont, fontSize: '1.05rem', fontWeight: 700, lineHeight: 1.3 },
-    button: { fontFamily: brand.fonts.button, textTransform: 'none', fontWeight: 700 },
+    button: { fontFamily: brand.fonts.button, textTransform: brand.fonts.buttonCase || 'none', letterSpacing: brand.fonts.buttonSpacing || 'normal', fontWeight: 700 },
   },
   components: {
     MuiCssBaseline: {

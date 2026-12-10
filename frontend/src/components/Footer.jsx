@@ -14,6 +14,7 @@ import PaymentMethods from './PaymentMethods.jsx';
 import { useCategoryTree } from '../hooks.js';
 import { SITE, siteUrl, STORES } from '../site.js';
 import { brand } from '../brand.js';
+import { earthy, GoldRule } from './earthy.jsx';
 
 const muted = 'rgba(255,255,255,.72)';
 // The other shop of the two, for a link to it
@@ -22,7 +23,8 @@ const otherShop = STORES.find((store) => store.id !== SITE);
 function Column({ title, children }) {
   return (
     <Box>
-      <Typography component="h2" sx={{ color: '#fff', fontWeight: 700, fontSize: '.8rem', letterSpacing: '.08em', textTransform: 'uppercase', mb: 1.5 }}>
+      <Typography component="h2" sx={{ color: '#fff', fontWeight: 700, fontSize: '.8rem', letterSpacing: '.08em', textTransform: 'uppercase', mb: 1.5,
+        ...(earthy && { fontFamily: brand.fonts.display, fontWeight: 600, fontSize: '.92rem', letterSpacing: '.12em', color: brand.secondary.light }) }}>
         {title}
       </Typography>
       <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>{children}</Stack>
@@ -54,13 +56,14 @@ export default function Footer() {
   const categories = useCategoryTree();
 
   return (
-    <Box component="footer" sx={{ bgcolor: brand.footer, color: muted, mt: 4, position: 'relative' }}>
+    <Box component="footer" sx={{ bgcolor: brand.footer, color: muted, mt: 4, position: 'relative', ...(earthy && { borderTop: `3px double rgba(${brand.rgb.glow},.55)` }) }}>
       <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
         <Box sx={{ display: 'grid', gap: { xs: 4, md: 5 }, gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)', md: '1.6fr 1fr 1fr 1fr' } }}>
           <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }}>
             <Box sx={{ mb: 1.5 }}>
               <Logo light />
             </Box>
+            {earthy && <GoldRule align="left" color={brand.secondary.light} sx={{ mb: 1.75 }} />}
             <Typography variant="body2" sx={{ maxWidth: 340, mb: 2 }}>{settings.tagline}</Typography>
             <Stack spacing={1}>
               {settings.contact_phone && <Info icon={<PhoneOutlinedIcon />} href={`tel:${settings.contact_phone}`}>{settings.contact_phone}</Info>}

@@ -145,6 +145,8 @@ export const fromPrice = (product) => {
 
 // The grid's skeleton follows the old boutique look only if a shop still uses it
 const boutique = brand.style === 'boutique';
+// The Agro shop's earthy look: squarer photos, a gold "Bestseller" label, the offer in leaf green
+const earthy = brand.style === 'earthy';
 
 // `columns` is how many cards go in a row on a computer
 const gridSx = (columns = 4) => ({
@@ -186,7 +188,7 @@ export function ProductGridSkeleton({ count = 4, columns = 4 }) {
   return (
     <Box sx={gridSx(columns)} role="status" aria-label="Loading products">
       {Array.from({ length: count }, (_, i) => (
-        <Card key={i} sx={{ borderRadius: 4 }}>
+        <Card key={i} sx={{ borderRadius: earthy ? 0.5 : 4 }}>
           <Skeleton variant="rectangular" animation="wave" sx={{ aspectRatio: '4 / 3', height: 'auto' }} />
           <CardContent>
             <Skeleton width="40%" />
@@ -209,16 +211,17 @@ export default function ProductCard({ product, moveToCart = false }) {
   const sizes = (product.variants || []).length;
   return (
     <Box data-product-card={product.id} sx={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', '&:hover .product-photo': { transform: 'scale(1.05)' } }}>
-      <Box sx={{ position: 'relative', aspectRatio: '4 / 5', borderRadius: 3, overflow: 'hidden', bgcolor: brand.photoBg }}>
+      <Box sx={{ position: 'relative', aspectRatio: '4 / 5', borderRadius: earthy ? 0.5 : 3, overflow: 'hidden', bgcolor: brand.photoBg }}>
         <Box component={RouterLink} to={`/product/${product.slug}`} aria-label={product.name} sx={{ display: 'block', width: '100%', height: '100%' }}>
           <Box className="product-photo" sx={{ width: '100%', height: '100%', transition: `transform .7s ${ease}` }}><ProductImage product={product} cover /></Box>
         </Box>
         {product.stock < 1 && <Box data-sold-out sx={{ position: 'absolute', top: 10, left: 10, px: 1.1, py: 0.4, borderRadius: 1.5, fontSize: '.74rem', fontWeight: 800, color: '#fff', bgcolor: 'error.main', letterSpacing: '.02em' }}>Out of stock</Box>}
         {product.stock > 0 && off > 0 && (
-          <Box data-discount={off} sx={{ position: 'absolute', top: 10, left: 10, px: 1.1, py: 0.4, borderRadius: 1.5, fontSize: '.74rem', fontWeight: 800, color: '#fff', bgcolor: '#2f8f4e' }}>{off}% OFF</Box>
+          <Box data-discount={off} sx={{ position: 'absolute', top: 10, left: 10, px: 1.1, py: 0.4, borderRadius: 1.5, fontSize: '.74rem', fontWeight: 800, color: '#fff', bgcolor: brand.leaf || '#2f8f4e', ...(earthy && { borderRadius: 0, letterSpacing: '.08em' }) }}>{off}% OFF</Box>
         )}
         {product.stock > 0 && !off && product.featured === 1 && (
-          <Box sx={{ position: 'absolute', top: 10, left: 10, px: 1.1, py: 0.4, borderRadius: 1.5, fontSize: '.72rem', fontWeight: 700, color: 'primary.dark', bgcolor: 'rgba(255,255,255,.94)' }}>Bestseller</Box>
+          <Box sx={{ position: 'absolute', top: 10, left: 10, px: 1.1, py: 0.4, borderRadius: 1.5, fontSize: '.72rem', fontWeight: 700, color: 'primary.dark', bgcolor: 'rgba(255,255,255,.94)',
+            ...(earthy && { borderRadius: 0, bgcolor: brand.secondary.main, color: brand.secondary.contrastText, letterSpacing: '.12em', textTransform: 'uppercase', fontSize: '.64rem' }) }}>Bestseller</Box>
         )}
         <WishButton product={product} sx={{ position: 'absolute', top: 6, right: 6, fontSize: 20, bgcolor: 'rgba(255,255,255,.92)', '&:hover': { bgcolor: '#fff' } }} />
       </Box>
@@ -232,7 +235,7 @@ export default function ProductCard({ product, moveToCart = false }) {
         {product.brand && product.brand !== brand.logo.name && <Typography variant="body2" color="text.secondary" data-brand noWrap sx={{ mb: 0.4 }}>{product.brand}</Typography>}
         <Stars rating={product.rating} count={product.rating_count} sx={{ mb: 0.5 }} />
         <Box sx={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 0.75, mt: 'auto' }}>
-          <Typography component="span" sx={{ fontWeight: 800, fontSize: '1.08rem', color: 'text.primary' }}>{fromPrice(product) ? 'From ' : ''}{money(product.price)}</Typography>
+          <Typography component="span" sx={{ fontWeight: 800, fontSize: '1.08rem', color: earthy ? 'primary.dark' : 'text.primary' }}>{fromPrice(product) ? 'From ' : ''}{money(product.price)}</Typography>
           {off > 0 && <Typography component="span" variant="body2" color="text.secondary" data-mrp sx={{ textDecoration: 'line-through' }}>{money(product.mrp)}</Typography>}
           {product.unit && <Typography component="span" variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>· {sizes > 1 ? `${sizes} sizes` : product.unit}</Typography>}
         </Box>

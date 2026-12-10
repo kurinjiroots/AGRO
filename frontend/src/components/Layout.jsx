@@ -43,6 +43,7 @@ import { listProducts } from '../services/productService.js';
 import { Enter } from './motion.jsx';
 import Footer from './Footer.jsx';
 import { brand } from '../brand.js';
+import { earthy } from './earthy.jsx';
 
 // The search box of the header. As the shopper types, the server suggests a few products (open one
 // with a tap); Enter or the button shows every product found.
@@ -74,7 +75,7 @@ function SearchBox({ sx }) {
   return (
     <Paper component="form" role="search" onSubmit={search}
       sx={{
-        display: 'flex', alignItems: 'center', pl: 2, pr: 0.5, height: 44, borderRadius: 99, bgcolor: 'background.default', border: 1, borderColor: 'divider',
+        display: 'flex', alignItems: 'center', pl: 2, pr: 0.5, height: 44, borderRadius: earthy ? 0.5 : 99, bgcolor: 'background.default', border: 1, borderColor: earthy ? brand.lineStrong : 'divider',
         transition: 'border-color .2s, box-shadow .2s, background-color .2s',
         '&:focus-within': { borderColor: 'primary.main', bgcolor: 'background.paper', boxShadow: `0 0 0 4px rgba(${brand.rgb.primary},.12)` },
         ...sx,
@@ -182,7 +183,10 @@ export default function Layout() {
     // overflow-x clip: the home page's full-width sections never make the page scroll sideways
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', overflowX: 'clip' }}>
       {/* A thin strip above the header: the delivery offer, and how to reach the store */}
-      <Box data-top-strip sx={{ color: 'rgba(255,255,255,.9)', fontSize: '.82rem', background: brand.topStrip }}>
+      <Box data-top-strip sx={{ color: 'rgba(255,255,255,.9)', fontSize: '.82rem', background: brand.topStrip,
+        ...(earthy && { color: 'rgba(246,239,226,.86)', fontSize: '.7rem', letterSpacing: '.14em', textTransform: 'uppercase', borderBottom: `1px solid rgba(${brand.rgb.glow},.25)`,
+          // An email address stays as it is written
+          '& a[href^="mailto:"]': { textTransform: 'none', letterSpacing: '.04em' } }) }}>
         <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'center', md: 'space-between' }, gap: 2, minHeight: 36 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center', '& svg': { fontSize: 18, color: 'secondary.light' } }}>
             <LocalShippingOutlinedIcon />
@@ -206,33 +210,63 @@ export default function Layout() {
           boxShadow: scrolled ? `0 8px 28px rgba(${brand.rgb.shadow},.12)` : 'none',
         }}>
         <Container maxWidth="lg">
-          <Toolbar disableGutters sx={{ gap: { xs: 0.5, sm: 2 }, minHeight: { xs: 62, md: 80 } }}>
-            <IconButton edge="start" aria-label="Open menu" onClick={() => setMenuOpen(true)} sx={{ display: { md: 'none' } }}>
-              <MenuIcon />
-            </IconButton>
-            <Link component={RouterLink} to="/" underline="none" aria-label={`${settings.store_name}, home`} sx={{ minWidth: 0, flexShrink: 1 }}>
-              <Logo />
-            </Link>
-            <SearchBox sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, maxWidth: 520, mx: 'auto' }} />
-            <Box sx={{ flex: 1, display: { md: 'none' } }} />
-            <AccountMenu />
-            <IconButton component={RouterLink} to="/wishlist" color="primary" aria-label={`Wishlist, ${wishCount} items`}>
-              <Badge key={wishCount} badgeContent={wishCount} color="error" sx={{ '& .MuiBadge-badge': { animation: `pop .45s ${ease}` } }}>
-                <FavoriteBorderIcon />
-              </Badge>
-            </IconButton>
-            <IconButton component={RouterLink} to="/cart" color="primary" aria-label={`Cart, ${cartCount} items`}>
-              {/* The key restarts the bump animation every time the number changes */}
-              <Badge key={cartCount} badgeContent={cartCount} color="secondary" sx={{ '& .MuiBadge-badge': { animation: `pop .45s ${ease}` } }}>
-                <ShoppingCartOutlinedIcon />
-              </Badge>
-            </IconButton>
-          </Toolbar>
+          {earthy ? (
+            // The Agro shop: the logo in the middle, the search to its left, the account, wishlist and cart to its right
+            <Toolbar disableGutters data-header="earthy"
+              sx={{ display: 'grid', gridTemplateColumns: { xs: 'auto minmax(0, 1fr) auto', md: '1fr auto 1fr' }, alignItems: 'center', columnGap: { xs: 0.5, md: 3 }, minHeight: { xs: 64, md: 96 } }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                <IconButton edge="start" aria-label="Open menu" onClick={() => setMenuOpen(true)} sx={{ display: { md: 'none' } }}>
+                  <MenuIcon />
+                </IconButton>
+                <SearchBox sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, maxWidth: 330 }} />
+              </Box>
+              <Link component={RouterLink} to="/" underline="none" aria-label={`${settings.store_name}, home`} sx={{ minWidth: 0, justifySelf: { xs: 'start', md: 'center' } }}>
+                <Logo />
+              </Link>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: { md: 0.5 } }}>
+                <AccountMenu />
+                <IconButton component={RouterLink} to="/wishlist" color="primary" aria-label={`Wishlist, ${wishCount} items`}>
+                  <Badge key={wishCount} badgeContent={wishCount} color="error" sx={{ '& .MuiBadge-badge': { animation: `pop .45s ${ease}` } }}>
+                    <FavoriteBorderIcon />
+                  </Badge>
+                </IconButton>
+                <IconButton component={RouterLink} to="/cart" color="primary" aria-label={`Cart, ${cartCount} items`}>
+                  {/* The key restarts the bump animation every time the number changes */}
+                  <Badge key={cartCount} badgeContent={cartCount} color="secondary" sx={{ '& .MuiBadge-badge': { animation: `pop .45s ${ease}` } }}>
+                    <ShoppingCartOutlinedIcon />
+                  </Badge>
+                </IconButton>
+              </Box>
+            </Toolbar>
+          ) : (
+            <Toolbar disableGutters sx={{ gap: { xs: 0.5, sm: 2 }, minHeight: { xs: 62, md: 80 } }}>
+              <IconButton edge="start" aria-label="Open menu" onClick={() => setMenuOpen(true)} sx={{ display: { md: 'none' } }}>
+                <MenuIcon />
+              </IconButton>
+              <Link component={RouterLink} to="/" underline="none" aria-label={`${settings.store_name}, home`} sx={{ minWidth: 0, flexShrink: 1 }}>
+                <Logo />
+              </Link>
+              <SearchBox sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, maxWidth: 520, mx: 'auto' }} />
+              <Box sx={{ flex: 1, display: { md: 'none' } }} />
+              <AccountMenu />
+              <IconButton component={RouterLink} to="/wishlist" color="primary" aria-label={`Wishlist, ${wishCount} items`}>
+                <Badge key={wishCount} badgeContent={wishCount} color="error" sx={{ '& .MuiBadge-badge': { animation: `pop .45s ${ease}` } }}>
+                  <FavoriteBorderIcon />
+                </Badge>
+              </IconButton>
+              <IconButton component={RouterLink} to="/cart" color="primary" aria-label={`Cart, ${cartCount} items`}>
+                {/* The key restarts the bump animation every time the number changes */}
+                <Badge key={cartCount} badgeContent={cartCount} color="secondary" sx={{ '& .MuiBadge-badge': { animation: `pop .45s ${ease}` } }}>
+                  <ShoppingCartOutlinedIcon />
+                </Badge>
+              </IconButton>
+            </Toolbar>
+          )}
           <SearchBox sx={{ display: { xs: 'flex', md: 'none' }, mb: 1.5 }} />
         </Container>
 
         <Box component="nav" aria-label="Categories" onMouseLeave={hideFlyout} onKeyDown={(event) => { if (event.key === 'Escape') setFlyout(null); }}
-          sx={{ bgcolor: brand.nav.bg, borderTop: `1px solid ${brand.nav.border}`, display: { xs: 'none', md: 'block' }, position: 'relative' }}>
+          sx={{ bgcolor: brand.nav.bg, borderTop: earthy ? `3px double rgba(${brand.rgb.secondary},.5)` : `1px solid ${brand.nav.border}`, display: { xs: 'none', md: 'block' }, position: 'relative' }}>
           <Container maxWidth="lg">
             <Stack direction="row" sx={{ overflowX: 'auto', mx: -1.5, justifyContent: { md: 'center' } }}>
               {navLinks.map((link) => {
@@ -246,10 +280,12 @@ export default function Layout() {
                     sx={{
                       color: link.active || open ? brand.nav.active : brand.nav.text, px: 1.75, py: 1.5, borderRadius: 0, whiteSpace: 'nowrap', flexShrink: 0, position: 'relative',
                       fontSize: '.88rem', fontWeight: 600, letterSpacing: '.02em',
+                      ...(earthy && { fontSize: '.74rem', letterSpacing: '.16em', textTransform: 'uppercase', px: 2, py: 1.6 }),
                       bgcolor: open ? brand.nav.openBg : 'transparent', '& .MuiButton-endIcon': { ml: 0.25 },
                       // Underline that grows from the middle on hover and stays for the open page
                       '&::after': {
                         content: '""', position: 'absolute', left: 14, right: 14, bottom: 0, height: 2, borderRadius: 2, bgcolor: brand.nav.underline,
+                        ...(earthy && { left: 18, right: 18, bottom: 7, height: '1px' }),
                         transform: link.active || open ? 'scaleX(1)' : 'scaleX(0)', transition: `transform .3s ${ease}`,
                       },
                       '&:hover': { color: brand.nav.active, bgcolor: brand.nav.hoverBg, transform: 'none' },

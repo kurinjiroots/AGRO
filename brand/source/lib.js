@@ -14,6 +14,9 @@ const F = {
   garamond: font(`${FS}/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff`),
   garamondBold: font(`${FS}/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff`),
   manrope: font(`${FS}/manrope/files/manrope-latin-700-normal.woff`),
+  // Agro's name and monogram letters: Cinzel (fonts/, SIL Open Font License, fonts/Cinzel-OFL.txt)
+  cinzel: font(path.join(__dirname, 'fonts', 'cinzel-latin-600-normal.woff')),
+  cinzelBold: font(path.join(__dirname, 'fonts', 'cinzel-latin-700-normal.woff')),
 };
 
 const n = (v) => +v.toFixed(2);

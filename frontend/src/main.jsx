@@ -12,6 +12,10 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/dm-sans';
+// The Agro shop's headings (brand.js), the Roman capitals of its logo
+import '@fontsource/cinzel/500.css';
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
 import { reduxStore } from './app/store.js';
 import { theme } from './theme.js';
 import App from './App.jsx';

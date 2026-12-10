@@ -10,6 +10,7 @@ import { categoryIcon } from '../CategoryGrid.jsx';
 import { Reveal } from '../motion.jsx';
 import { brand } from '../../brand.js';
 import { displayFont, ease } from '../../theme.js';
+import { earthy, GoldRule } from '../earthy.jsx';
 
 // The small spaced-out capitals above a heading
 export const eyebrowSx = { color: 'secondary.dark', fontWeight: 600, fontSize: '.74rem', letterSpacing: '.24em', textTransform: 'uppercase' };
@@ -81,6 +82,8 @@ export function Bloom({ size = 14, colour = brand.primary.light }) {
 
 // ── ✿ ── under a heading
 export function Ornament({ sx }) {
+  // The Agro shop's: the gold rule with a diamond, from its logo
+  if (earthy) return <GoldRule width={42} sx={sx} />;
   const line = { width: 42, height: '1px', bgcolor: brand.lineStrong };
   return (
     <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', justifyContent: 'center', ...sx }} aria-hidden>

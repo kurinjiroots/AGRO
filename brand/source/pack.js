@@ -119,7 +119,8 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 function readme(shop, slug, sizes) {
   const name = shop.title;
-  const compact = shop.sprig ? '"KURINJI ROOTS | AGRO" on one line' : 'the name without the line beneath it';
+  const compact = 'the name without the line beneath it';
+  const mono = `the ${shop.letters.join('')} monogram`;
   const lines = [
     `${name.toUpperCase()} - LOGO FILES`,
     `${shop.site}`,
@@ -131,10 +132,10 @@ function readme(shop, slug, sizes) {
     '  white      one colour, white: dark packaging, screen printing, embroidery on dark cloth',
     '',
     'The versions:',
-    '  logo           the main logo: the KR monogram, the name and the line beneath',
+    `  logo           the main logo: ${mono}, the name and the line beneath`,
     `  logo-compact   ${compact}, for small and narrow spaces`,
     '  logo-stacked   the monogram above the name: labels, packaging, signboards, square spaces',
-    '  monogram       the KR monogram alone: seals, stickers, embossing, small spaces',
+    `  monogram       ${mono} alone: seals, stickers, embossing, small spaces`,
     '  monogram-solid the monogram filled in, for very small sizes and icons',
     '',
     'WHICH FOLDER',
@@ -189,7 +190,7 @@ function readme(shop, slug, sizes) {
     '  - Smallest sizes, so that every part can still be read:',
     '      logo            75 mm wide in print, 420 px on screen',
     '      logo-stacked    60 mm wide in print, 340 px on screen',
-    `      logo-compact    ${shop.sprig ? '35' : '30'} mm wide in print, ${shop.sprig ? '210' : '170'} px on screen`,
+    '      logo-compact    30 mm wide in print, 170 px on screen',
     '      monogram        13 mm high in print, 40 px on screen',
     '      Smaller than that, use monogram-solid.',
     '  - Do not stretch, squash, rotate or recolour the logo, add shadows or outlines to it,',
@@ -219,7 +220,9 @@ async function buildPack(shop) {
   const at = (dir, file) => path.join(top, dirs[dir], file);
 
   // The same drawing on dark backgrounds: its dark colours made light
+  // (and Agro's gold made lighter)
   const darkMap = { [shop.ink]: shop.dark.ink, [shop.deep]: shop.dark.ink, [shop.tagInk]: shop.dark.tag };
+  if (shop.dark.accent) darkMap[shop.accent] = shop.dark.accent;
   const onDark = (doc) => recolour(doc, (hex) => darkMap[hex] || hex);
   const lockups = {
     logo: { colour: src('logo.svg'), 'on-dark': src('logo-on-dark.svg'), pdf: { widthMm: 180 }, hires: { width: 4800 }, web: { width: 1200 } },
@@ -260,7 +263,7 @@ async function buildPack(shop) {
     const s = (1080 * 0.56) / mono.h;
     return svgDoc(g(body, (1080 - mono.w * s) / 2, (1080 - mono.h * s) / 2, s), 1080, 1080, bg);
   };
-  const reversed = parse(recolour(lockups.monogram.colour, (hex) => (hex === shop.ink ? '#ffffff' : hex)));
+  const reversed = parse(recolour(lockups.monogram.colour, (hex) => (hex === shop.ink ? '#ffffff' : (hex !== shop.deep && hex !== shop.tagInk && darkMap[hex]) || hex)));
   await sharp(Buffer.from(pictured(reversed.body, shop.ink))).png({ compressionLevel: 9 }).toFile(at('social', 'profile-picture.png'));
   await sharp(Buffer.from(pictured(mono.body, shop.bg))).png({ compressionLevel: 9 }).toFile(at('social', 'profile-picture-light.png'));
   // Covers: the main logo on the shop's background, inside a fine double frame, in the middle

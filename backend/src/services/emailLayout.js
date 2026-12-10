@@ -5,7 +5,8 @@ const { URLS } = require('../config/sites');
 
 const COLOURS = {
   hills: { primary: '#5b3d8f', soft: '#f4f0fa', accent: '#d9a441' },
-  agro: { primary: '#0f766e', soft: '#eef8f6', accent: '#84cc16' },
+  // Agro: the espresso brown and gold of its KA logo (the email logo is drawn on that brown)
+  agro: { primary: '#3d2617', soft: '#f8f1e4', accent: '#b8862f' },
 };
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

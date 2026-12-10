@@ -9,6 +9,7 @@ import { Loading } from './components/ui.jsx';
 import { TopProgress } from './components/Loader.jsx';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
+import HomeEarthy from './pages/HomeEarthy.jsx';
 import Shop from './pages/Shop.jsx';
 import Categories from './pages/Categories.jsx';
 import Product from './pages/Product.jsx';
@@ -30,11 +31,12 @@ import NotFound from './pages/NotFound.jsx';
 import PageMeta from './components/PageMeta.jsx';
 import WhatsAppButton from './components/WhatsAppButton.jsx';
 import { BUSINESS_NAME, isShop, SITE } from './site.js';
+import { brand } from './brand.js';
 
-// Both shops share the page frame and pages (the modern premium look); each brings its own
-// colours, words and logo (brand.js)
+// Both shops share the page frame and pages; each brings its own colours, words and logo
+// (brand.js). The Agro shop's earthy look has a home page of its own.
 const ShopFrame = Layout;
-const HomePage = Home;
+const HomePage = brand.style === 'earthy' ? HomeEarthy : Home;
 const CategoriesPage = Categories;
 const AboutPage = About;
 

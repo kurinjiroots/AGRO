@@ -22,13 +22,13 @@ export const isShop = SITE === 'agro' || SITE === 'hills';
 const COPY = {
   agro: {
     brands: true,
-    search: 'Search seeds, fertilizers, tools…',
-    quality: 'Certified seeds and farm supplies',
-    browse: 'Everything the season needs, sorted for you',
+    search: 'Search seeds, tools, crop chemicals…',
+    quality: 'Genuine seeds, tools and chemicals',
+    browse: 'Seeds, tools and chemicals for every season',
     featured: 'Popular with growers this season',
-    aboutTitle: 'Farm supplies you can rely on, delivered to your door',
-    about: 'is an online store for farmers, growers and home gardeners. We bring together seeds, fertilizers, crop protection, irrigation supplies, tools and animal feed in one place, so you can order what the season needs without travelling from shop to shop.',
-    noReturns: 'Opened seeds, fertilizers, crop protection products and feed cannot be returned unless faulty.',
+    aboutTitle: 'Seeds, tools and crop chemicals you can rely on, delivered to your door',
+    about: 'is an online store for farmers, growers and home gardeners. We bring together quality seeds, farm tools and crop chemicals in one place, so you can order what the season needs without travelling from shop to shop.',
+    noReturns: 'Opened seed packets and crop chemicals cannot be returned unless faulty.',
   },
   hills: {
     brands: false,

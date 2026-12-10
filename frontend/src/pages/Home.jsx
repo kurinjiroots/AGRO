@@ -37,10 +37,10 @@ const AUTOPLAY_MS = 6500;
 // A section as wide as the screen, out of the page's centred column
 const fullWidth = { width: '100vw', ml: 'calc(50% - 50vw)' };
 const linkProps = (link) => (link.startsWith('/') ? { component: RouterLink, to: link } : { component: 'a', href: link, rel: 'noopener' });
-const pointsOf = (banner) => String(banner.points || '').split('\n').map((line) => line.trim()).filter(Boolean);
+export const pointsOf = (banner) => String(banner.points || '').split('\n').map((line) => line.trim()).filter(Boolean);
 const hasWords = (banner) => !!(banner.badge || banner.title || banner.text || banner.points || banner.button_text || banner.button2_text);
 // A finished banner design is shown whole: a photo with no words, or with its words placed under it
-const shownWhole = (banner) => !!banner.image && (banner.text_place === 'below' || !hasWords(banner));
+export const shownWhole = (banner) => !!banner.image && (banner.text_place === 'below' || !hasWords(banner));
 // Read by screen readers and search engines, not shown
 const offScreen = { position: 'absolute', width: 1, height: 1, p: 0, m: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
 const photo = (name) => `/uploads/${name}`;
@@ -49,7 +49,7 @@ const fillImg = { position: 'absolute', inset: 0, width: '100%', height: '100%',
 
 // The shop's products with photos, newest first: the pictures for the banner, the categories and
 // the story come from them when the admin has not uploaded their own
-function useProductPhotos() {
+export function useProductPhotos() {
   const [products, setProducts] = useState([]);
   useEffect(() => {
     let live = true;
@@ -73,8 +73,9 @@ function SectionTitle({ eyebrow, title, action }) {
   );
 }
 
-// ---- The banner: the admin's slides (Admin › Home banners) across the full width ----
-function Hero({ banners, settings, photos }) {
+// ---- The banner: the admin's slides (Admin › Home banners) across the full width (the Agro
+// shop's earthy home page, HomeEarthy.jsx, uses it for finished banner designs) ----
+export function Hero({ banners, settings, photos }) {
   const slides = banners.length ? banners : [fallbackBanner(settings)];
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);

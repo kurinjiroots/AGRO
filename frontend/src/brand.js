@@ -1,11 +1,12 @@
 // The look of each shop: colours, fonts, shapes and the picture in its logo mark. theme.js and the
 // shop's components take every brand colour from here, so changing a value restyles the shop.
 //
-//   Agro           fresh teal and lime on a cool white, a rounded sans-serif, a leaf
+//   Agro (shop)    espresso brown and garlic gold on warm paper, Roman capitals, square buttons
+//   Agro (panels)  fresh teal and lime on a cool white, a rounded sans-serif, a leaf
 //   Kurinji Roots  the violet of the Kurinji flower that blooms on the hills, with honey gold,
 //                  on warm cream; a soft serif for headings, pill-shaped buttons, hills
 //
-// The seller panel uses this project's shop's colours; the admin panel those of the shop it is working on.
+// The seller panel uses this project's shop's panel colours; the admin panel those of the shop it is working on.
 import { currentStore, HOME, SITE } from './site.js';
 
 const BRANDS = {
@@ -80,6 +81,76 @@ const BRANDS = {
     benefitTones: ['#0d9488', '#65a30d', '#2b84c4', '#6f58c9'],
   },
 
+  // The Agro shop's own look (kurinjiagro.com; its admin and seller panels keep the teal above):
+  // espresso brown and garlic gold on warm paper with a leaf green, as in its KA logo; Roman
+  // capitals (Cinzel) for headings, square buttons in spaced capitals (Layout.jsx, pages/HomeEarthy.jsx)
+  earthy: {
+    primary: { main: '#5b3a21', dark: '#3d2617', light: '#8a5d38', mid: '#6f4828', contrastText: '#fff' },
+    secondary: { main: '#b8862f', dark: '#8f6420', light: '#dcb15c', contrastText: '#2a1a0f' },
+    leaf: '#4f7a2c',
+    deep: '#2f1e12',
+    deepest: '#21140b',
+    bg: '#f7f1e6',
+    paper: '#fffdf8',
+    ink: '#2a1d14',
+    muted: '#6e5d4e',
+    line: '#e6dccb',
+    tint: '#f1e6d3',
+    tintSoft: '#f8f1e4',
+    tintMid: '#f3e9d8',
+    tintBubble: '#f2e8d8',
+    tintCard: '#fbf6ed',
+    tintLine: '#e8dcc6',
+    lineStrong: '#dccfb9',
+    lineSoft: '#ece3d4',
+    canvas: '#f1e9dc',
+    track: '#e8dcc6',
+    photoBg: '#efe6d6',
+    selection: '#ead7b0',
+    rgb: {
+      primary: '91,58,33', primaryLight: '138,93,56', primaryDark: '61,38,23', secondary: '184,134,47',
+      shadow: '47,30,18', menuShadow: '47,30,18', overlay: '33,20,11', ink: '33,20,11', glow: '220,177,92',
+    },
+    fonts: {
+      display: 'Cinzel, Georgia, "Times New Roman", serif',
+      body: '"Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+      button: '"Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+      headingWeight: 600,
+      headingSpacing: '.02em',
+      // Buttons in small spaced capitals
+      buttonCase: 'uppercase',
+      buttonSpacing: '.08em',
+    },
+    buttonRadius: 3,
+    markRadius: 1,
+    mark: 'leaf',
+    // The logo (brand/kurinji-roots-agro): the KA monogram in a hexagon, the name and the line beneath
+    logo: { name: 'Kurinji Agro', tag: 'Seeds · Tools · Chemicals' },
+    style: 'earthy',
+    topStrip: '#21140b',
+    nav: { bg: '#fffdf8', text: '#3d2617', active: '#8f6420', hoverBg: 'rgba(184,134,47,.06)', openBg: 'rgba(184,134,47,.08)', underline: '#b8862f', border: '#e6dccb' },
+    footer: '#2a1a0f',
+    banner: 'linear-gradient(120deg, #21140b, #3d2617, #6f4828, #3d2617)',
+    loaderBar: 'linear-gradient(90deg, #dcb15c 0%, #b8862f 45%, #6f4828 100%)',
+    loaderGlow: '0 0 10px rgba(220,177,92,.7), 0 0 4px rgba(111,72,40,.6)',
+    categoryTones: [
+      ['#efe3cc', '#faf4e8', '#8f6420'],
+      ['#e3ead2', '#f5f8ee', '#4f7a2c'],
+      ['#f1dfd2', '#fbf3ed', '#9a5a3a'],
+      ['#e9e1d3', '#f8f4ec', '#6f4828'],
+      ['#e6e6d0', '#f6f6ec', '#6b6b2a'],
+      ['#f0e2c8', '#fbf5e9', '#a5741c'],
+    ],
+    photoTones: [
+      { bgcolor: '#efe3cc', color: '#a5741c' },
+      { bgcolor: '#e3ead2', color: '#4f7a2c' },
+      { bgcolor: '#ece1d2', color: '#8a5d38' },
+      { bgcolor: '#f1e6d3', color: '#b8862f' },
+      { bgcolor: '#e6e6d0', color: '#6b6b2a' },
+    ],
+    benefitTones: ['#8f6420', '#4f7a2c', '#6f4828', '#a5741c'],
+  },
+
   hills: {
     primary: { main: '#5b3d8f', dark: '#3e2866', light: '#8b6cc4', mid: '#6d4ca6', contrastText: '#fff' },
     secondary: { main: '#d9a441', dark: '#9a6a12', light: '#ecc56f', contrastText: '#2b1c03' },
@@ -146,6 +217,7 @@ const BRANDS = {
 
 function pick() {
   if (SITE === 'hills') return BRANDS.hills;
+  if (SITE === 'agro') return BRANDS.earthy;
   // The admin panel wears the colours of the shop it is working on, so it is plain which one
   // that is (and banner previews look as they will in the shop). The seller panel wears this
   // project's shop's (HOME). Both keep their own type and shapes.
