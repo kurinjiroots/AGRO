@@ -74,7 +74,7 @@ function SectionTitle({ eyebrow, title, action }) {
 }
 
 // ---- The banner: the admin's slides (Admin › Home banners) across the full width (the Agro
-// shop's earthy home page, HomeEarthy.jsx, uses it for finished banner designs) ----
+// shop's market home page, HomeMarket.jsx, uses it for finished banner designs) ----
 export function Hero({ banners, settings, photos }) {
   const slides = banners.length ? banners : [fallbackBanner(settings)];
   const [index, setIndex] = useState(0);

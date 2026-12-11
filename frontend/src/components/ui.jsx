@@ -14,7 +14,7 @@ import { panel } from '../theme.js';
 import { formatMoney, STATUS_LABELS } from '../utils/format.js';
 import { brand } from '../brand.js';
 import { Ornament } from './boutique/parts.jsx';
-import { earthy, GoldRule } from './earthy.jsx';
+import { market, MarketTitle } from './market.jsx';
 
 export { Loading } from './Loader.jsx';
 
@@ -33,16 +33,14 @@ export function TablePanel({ children }) {
   return <TableContainer component={Paper} sx={{ ...panel, '& tbody tr:last-child td': { borderBottom: 0 } }}>{children}</TableContainer>;
 }
 
-// Page title with an optional action on the right (the Agro shop's earthy look: centred, in its
-// Roman capitals over the gold rule)
+// Page title with an optional action on the right (the Agro shop's market look: in its bold
+// condensed capitals behind the yellow bar)
 export function PageHeader({ title, action, subtitle }) {
-  if (earthy) {
+  if (market) {
     return (
-      <Box data-page-header sx={{ textAlign: 'center', mb: { xs: 3, md: 4.5 } }}>
-        <Typography variant="h1" sx={{ fontSize: { xs: '1.8rem', md: '2.4rem' }, fontWeight: 600, letterSpacing: '.03em', overflowWrap: 'anywhere' }}>{title}</Typography>
-        <GoldRule sx={{ my: 1.5 }} />
-        {subtitle && <Typography color="text.secondary">{subtitle}</Typography>}
-        {action && <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}>{action}</Box>}
+      <Box data-page-header sx={{ mb: { xs: 2.5, md: 3.5 } }}>
+        <MarketTitle as="h1" size="lg" title={title} sx={{ mb: 0 }}>{action}</MarketTitle>
+        {subtitle && <Typography color="text.secondary" sx={{ mt: 1 }}>{subtitle}</Typography>}
       </Box>
     );
   }

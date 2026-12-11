@@ -12,10 +12,14 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/dm-sans';
-// The Agro shop's headings (brand.js), the Roman capitals of its logo
-import '@fontsource/cinzel/500.css';
-import '@fontsource/cinzel/600.css';
-import '@fontsource/cinzel/700.css';
+// The Agro shop's type (brand.js): Barlow to read, Barlow Condensed for headings and buttons
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow/700.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
 import { reduxStore } from './app/store.js';
 import { theme } from './theme.js';
 import App from './App.jsx';

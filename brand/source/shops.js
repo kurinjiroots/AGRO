@@ -2,10 +2,10 @@
 // sites' own, frontend/src/brand.js). Used by build.js (the logo files) and pack.js (the logo packs).
 //   name     the name in the logo, in spaced capitals
 //   letters  the two letters of the monogram
-//   accentWord  the word of the name in the accent colour (Agro's AGRO, in gold)
+//   accentWord  the word of the name in the accent colour (Agro's AGRO, in yellow)
 //   fonts    the typefaces of the name and letters (lib.js F), if not Cormorant Garamond
 //   mark     'arch': the letters in a double-lined arch, a bloom at its crown (Kurinji Roots)
-//            'hexagon': the letters in a hexagon with a gold line inside, a garlic bulb above them, a gold rule below (Agro)
+//            'hexagon': the letters in a hexagon with a fine line inside, a garlic bulb above them, a rule below (Agro)
 const SHOPS = {
   hills: {
     folder: 'kurinji-roots', title: 'Kurinji Roots', name: 'KURINJI ROOTS', letters: ['K', 'R'], mark: 'arch',
@@ -13,16 +13,18 @@ const SHOPS = {
     ink: '#5b3d8f', deep: '#3e2866', accent: '#d9a441', tagInk: '#9a6a12', bg: '#f8f4ec',
     dark: { bg: '#2b1d47', ink: '#f8f4ec', tag: '#ecc56f' },
   },
-  // Espresso brown and gold on warm paper. solid: the colours on the filled-in monogram
-  // (icons); dark: on dark backgrounds (frame: the hexagon's colour there)
+  // Field green with harvest yellow, as its shop (frontend/src/brand.js 'market'); a deeper mustard
+  // on light backgrounds, where the bright yellow would fade. solid: the colours on the filled-in
+  // monogram (icons); dark: on green and dark backgrounds, as in the shop's header (frame: the
+  // hexagon's colour there). The app icon and the email logo stand on `ink`.
   agro: {
     folder: 'kurinji-roots-agro', title: 'Kurinji Roots Agro', name: 'KURINJI AGRO', letters: ['K', 'A'], mark: 'hexagon',
     tag: 'SEEDS  ·  TOOLS  ·  CHEMICALS', accentWord: 'AGRO', site: 'kurinjiagro.com',
     // Roman inscription capitals (lib.js): the name, and the letters in the hexagon
     fonts: { name: 'cinzel', letters: 'cinzelBold', track: 0.1 },
-    ink: '#3d2617', deep: '#3d2617', accent: '#b8862f', tagInk: '#8f6420', bg: '#f6efe2',
-    solid: { ink: '#fbf6ea', accent: '#dcb15c' },
-    dark: { bg: '#2a1a0f', ink: '#fbf6ea', tag: '#dcb15c', accent: '#dcb15c', frame: '#dcb15c' },
+    ink: '#166534', deep: '#14532d', accent: '#e0a800', tagInk: '#a16207', bg: '#f3f5f1',
+    solid: { ink: '#ffffff', accent: '#ffc61a' },
+    dark: { bg: '#0b2e19', ink: '#ffffff', tag: '#ffd75e', accent: '#ffc61a', frame: '#ffffff' },
   },
 };
 
@@ -37,12 +39,13 @@ SHOPS.hills.palette = [
   ['Cream', '#f8f4ec', 'light backgrounds'],
 ];
 SHOPS.agro.palette = [
-  ['Espresso brown', '#3d2617', 'the monogram and the name; the main colour'],
-  ['Night brown', '#2a1a0f', 'dark backgrounds'],
-  ['Garlic gold', '#b8862f', 'the garlic bulb and the fine lines'],
-  ['Dark gold', '#8f6420', 'the line beneath the name; small text'],
-  ['Light gold', '#dcb15c', 'the hexagon, the garlic and the line beneath the name on dark backgrounds'],
-  ['Warm paper', '#f6efe2', 'light backgrounds'],
+  ['Field green', '#166534', 'the monogram; the main colour; behind the app icon and email logo'],
+  ['Deep green', '#14532d', 'the name'],
+  ['Night green', '#0b2e19', 'dark backgrounds'],
+  ['Harvest yellow', '#ffc61a', 'the garlic, the fine lines and AGRO on green and dark backgrounds'],
+  ['Mustard', '#e0a800', 'the garlic, the fine lines and AGRO on light backgrounds'],
+  ['Dark mustard', '#a16207', 'the line beneath the name; small text'],
+  ['Field white', '#f3f5f1', 'light backgrounds'],
 ];
 
 module.exports = { SHOPS };

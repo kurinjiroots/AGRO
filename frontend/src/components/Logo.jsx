@@ -25,9 +25,10 @@ export function LogoLine({ size = 40, sx }) {
   return <Art art={LOGO_ART.line} height={size} label="" sx={{ color: 'inherit', ...sx }} />;
 }
 
-// The logo: the KR monogram and the name in spaced capitals. On dark backgrounds (`light`, the
-// footers) it also carries the line beneath ("From the hills", "Agro · Farm supplies").
-export default function Logo({ light = false, size = 'md' }) {
-  if (light) return <Art art={LOGO_ART.fullDark} height={size === 'lg' ? { xs: 64, md: 72 } : { xs: 52, md: 60 }} label={brand.logo.name} />;
-  return <Art art={LOGO_ART.name} height={size === 'lg' ? 56 : { xs: 32, sm: 40, md: 52 }} label={brand.logo.name} />;
+// The logo: the monogram and the name in spaced capitals. On dark backgrounds (`light`: the
+// footers, and the Agro shop's green header) it also carries the line beneath ("From the hills",
+// "Seeds · Tools · Chemicals"). `height` sets another height than the size's.
+export default function Logo({ light = false, size = 'md', height }) {
+  if (light) return <Art art={LOGO_ART.fullDark} height={height || (size === 'lg' ? { xs: 64, md: 72 } : { xs: 52, md: 60 })} label={brand.logo.name} />;
+  return <Art art={LOGO_ART.name} height={height || (size === 'lg' ? 56 : { xs: 32, sm: 40, md: 52 })} label={brand.logo.name} />;
 }
