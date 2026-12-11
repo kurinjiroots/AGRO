@@ -43,11 +43,11 @@ import { listProducts } from '../services/productService.js';
 import { Enter } from './motion.jsx';
 import Footer from './Footer.jsx';
 import { brand } from '../brand.js';
-import { market } from './market.jsx';
+import { sunny } from './sunny.jsx';
 
 // The search box of the header. As the shopper types, the server suggests a few products (open one
-// with a tap); Enter or the button shows every product found. In the Agro shop's market look it is
-// a white box on the green header with a yellow "Search" button.
+// with a tap); Enter or the button shows every product found. In the Agro shop's sunny look it is a
+// soft grey-green pill with a round green button.
 function SearchBox({ sx }) {
   const navigate = useNavigate();
   const money = useMoney();
@@ -79,9 +79,9 @@ function SearchBox({ sx }) {
         display: 'flex', alignItems: 'center', pl: 2, pr: 0.5, height: 44, borderRadius: 99, bgcolor: 'background.default', border: 1, borderColor: 'divider',
         transition: 'border-color .2s, box-shadow .2s, background-color .2s',
         '&:focus-within': { borderColor: 'primary.main', bgcolor: 'background.paper', boxShadow: `0 0 0 4px rgba(${brand.rgb.primary},.12)` },
-        ...(market && {
-          height: 48, pr: 0, borderRadius: 1, border: 0, bgcolor: '#fff', overflow: 'hidden',
-          '&:focus-within': { bgcolor: '#fff', boxShadow: `0 0 0 3px rgba(${brand.rgb.secondary},.7)` },
+        ...(sunny && {
+          height: { xs: 48, md: 52 }, pl: 2.75, pr: 0.75, border: 0, bgcolor: brand.field, boxShadow: 'none',
+          '&:focus-within': { bgcolor: '#fff', boxShadow: `0 0 0 2px ${brand.primary.main}, 0 0 0 6px rgba(${brand.rgb.primary},.12)` },
         }),
         ...sx,
       }}>
@@ -111,18 +111,27 @@ function SearchBox({ sx }) {
           <InputBase ref={params.slotProps.input.ref} type="search" placeholder={shopCopy.search} sx={{ width: '100%' }}
             inputProps={{ ...params.slotProps.htmlInput, 'aria-label': 'Search products' }} />
         )} />
-      {market ? (
-        <Button type="submit" variant="contained" color="secondary" aria-label="Search" startIcon={<SearchIcon />}
-          sx={{ alignSelf: 'stretch', borderRadius: 0, px: { xs: 1.5, sm: 3 }, minWidth: 0, fontSize: '1.05rem', backgroundImage: 'none', boxShadow: 'none',
-            '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 }, ml: 0 }, '&:hover': { bgcolor: 'secondary.light', boxShadow: 'none', transform: 'none' } }}>
-          <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Search</Box>
-        </Button>
+      {sunny ? (
+        <IconButton type="submit" aria-label="Search"
+          sx={{ width: { xs: 38, md: 42 }, height: { xs: 38, md: 42 }, flexShrink: 0, bgcolor: 'primary.main', color: '#fff', '&:hover': { bgcolor: 'primary.dark' } }}>
+          <SearchIcon />
+        </IconButton>
       ) : (
         <IconButton type="submit" color="primary" aria-label="Search"><SearchIcon /></IconButton>
       )}
     </Paper>
   );
 }
+
+// The Agro shop's header icons: in soft mint circles, the count on the circle's corner
+const roundIcon = { width: { xs: 40, md: 46 }, height: { xs: 40, md: 46 }, bgcolor: brand.mint, color: 'primary.dark', '&:hover': { bgcolor: brand.tintLine } };
+const roundBadge = { '& .MuiBadge-badge': { animation: `pop .45s ${ease}`, fontWeight: 800, border: '2px solid #fff', minWidth: 22, height: 22, borderRadius: 11 } };
+// A link of the Agro shop's menu: a pill, green for the open page, soft mint while its panel is open
+const pillSx = (active, open) => ({
+  px: 2.5, py: 1, borderRadius: 99, whiteSpace: 'nowrap', flexShrink: 0, fontFamily: brand.fonts.body, fontWeight: 700, fontSize: '.95rem', letterSpacing: 0, textTransform: 'none',
+  color: active ? '#fff' : open ? 'primary.dark' : 'text.primary', bgcolor: active ? 'primary.main' : open ? brand.mint : brand.field, '& .MuiButton-endIcon': { ml: 0.25 },
+  '&:hover': { bgcolor: active ? 'primary.dark' : brand.mint, color: active ? '#fff' : 'primary.dark', transform: 'none' },
+});
 
 export default function Layout() {
   const settings = useSelector((state) => state.store.settings);
@@ -184,33 +193,25 @@ export default function Layout() {
     }))
     .filter((column) => column.items.length);
 
-  const homeLink = { key: 'home', to: '/', label: 'Home', active: location.pathname === '/' };
   const navLinks = [
-    // The Agro shop's menu bar starts with a yellow "All categories" that opens every category
-    // (its logo is the way home); "Our story" sits at the far end
-    market
-      ? { key: 'categories', to: '/categories', label: 'All categories', all: true, active: location.pathname === '/categories',
-        columns: categories.map((c) => ({ key: c.id, title: c.name, to: categoryLink(c), active: openPath[0] === c, items: c.children.map(item) })) }
-      : homeLink,
+    { key: 'home', to: '/', label: 'Home', active: location.pathname === '/' },
     { key: 'all', to: '/shop', label: 'All products', active: location.pathname === '/shop' && !openCategory && !openBrand },
     ...(brandColumns.length ? [{ key: 'brands', to: '/shop', label: 'Brands', active: !!openBrand, columns: brandColumns }] : []),
     ...categories.map((c) => ({ key: c.id, to: categoryLink(c), label: c.name, active: openPath[0] === c && !openBrand, columns: categoryColumns(c), tree: c.children })),
-    { key: 'story', to: '/about', label: 'Our story', active: location.pathname === '/about', end: market },
+    { key: 'story', to: '/about', label: 'Our story', active: location.pathname === '/about' },
   ];
-  // The side menu on phones always starts at Home
-  const drawerLinks = market ? [homeLink, ...navLinks] : navLinks;
 
   return (
     // overflow-x clip: the home page's full-width sections never make the page scroll sideways
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', overflowX: 'clip' }}>
       {/* A thin strip above the header: the delivery offer, and how to reach the store */}
-      <Box data-top-strip sx={{ color: 'rgba(255,255,255,.9)', fontSize: '.82rem', background: brand.topStrip }}>
-        <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'center', md: 'space-between' }, gap: 2, minHeight: 36 }}>
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', '& svg': { fontSize: 18, color: 'secondary.light' } }}>
+      <Box data-top-strip sx={{ color: 'rgba(255,255,255,.9)', fontSize: '.82rem', background: brand.topStrip, ...(sunny && { color: '#fff', fontWeight: 700, fontSize: '.88rem' }) }}>
+        <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'center', justifyContent: sunny ? 'center' : { xs: 'center', md: 'space-between' }, gap: 2, minHeight: 36 }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', '& svg': { fontSize: 18, color: sunny ? '#fff' : 'secondary.light' } }}>
             <LocalShippingOutlinedIcon />
             <span>{settings.free_shipping_over > 0 ? `Free delivery on orders over ${money(settings.free_shipping_over)}` : 'Delivered to your door'}</span>
           </Stack>
-          <Stack direction="row" spacing={2.5} sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', '& a': { color: 'inherit', '&:hover': { color: '#fff' } }, '& svg': { fontSize: 16, mr: 0.5, verticalAlign: '-3px', color: 'secondary.light' } }}>
+          <Stack direction="row" spacing={2.5} sx={{ display: { xs: 'none', md: sunny ? 'none' : 'flex' }, alignItems: 'center', '& a': { color: 'inherit', '&:hover': { color: '#fff' } }, '& svg': { fontSize: 16, mr: 0.5, verticalAlign: '-3px', color: 'secondary.light' } }}>
             {settings.contact_phone && <Link href={`tel:${settings.contact_phone}`} underline="hover"><PhoneOutlinedIcon />{settings.contact_phone}</Link>}
             {settings.contact_email && <Link href={`mailto:${settings.contact_email}`} underline="hover" sx={{ display: { md: 'none', lg: 'inline' } }}><EmailOutlinedIcon />{settings.contact_email}</Link>}
             <Link component={RouterLink} to="/about" underline="hover">About us</Link>
@@ -221,40 +222,33 @@ export default function Layout() {
 
       {/* Turns into frosted glass with a shadow once the page is scrolled */}
       <AppBar position="sticky" color="inherit" elevation={0}
-        sx={market ? {
-          // The Agro shop: a green header (the logo for dark backgrounds, the white search box, white icons)
-          bgcolor: brand.header, color: '#fff', transition: 'box-shadow .3s',
-          boxShadow: scrolled ? `0 8px 28px rgba(${brand.rgb.shadow},.28)` : 'none',
-        } : {
-          borderBottom: 1, borderColor: 'divider', transition: 'box-shadow .3s, background-color .3s',
+        sx={{
+          borderBottom: sunny ? 0 : 1, borderColor: 'divider', transition: 'box-shadow .3s, background-color .3s',
           bgcolor: scrolled ? 'rgba(255,255,255,.88)' : 'background.paper',
           backdropFilter: scrolled ? 'saturate(160%) blur(12px)' : 'none',
           boxShadow: scrolled ? `0 8px 28px rgba(${brand.rgb.shadow},.12)` : 'none',
         }}>
         <Container maxWidth="lg">
-          {market ? (
-            <Toolbar disableGutters data-header="market" sx={{ gap: { xs: 0.5, md: 3 }, minHeight: { xs: 64, md: 88 } }}>
-              <IconButton edge="start" color="inherit" aria-label="Open menu" onClick={() => setMenuOpen(true)} sx={{ display: { md: 'none' } }}>
+          {sunny ? (
+            // The Agro shop: the logo, the pill search and its icons in soft mint circles
+            <Toolbar disableGutters data-header="sunny" sx={{ gap: { xs: 1, md: 4 }, minHeight: { xs: 66, md: 92 } }}>
+              <IconButton edge="start" aria-label="Open menu" onClick={() => setMenuOpen(true)} sx={{ display: { md: 'none' }, color: 'primary.dark' }}>
                 <MenuIcon />
               </IconButton>
               <Link component={RouterLink} to="/" underline="none" aria-label={`${settings.store_name}, home`} sx={{ minWidth: 0, flexShrink: 1 }}>
-                <Logo light height={{ xs: 38, sm: 44, md: 54 }} />
+                <Logo height={{ xs: 36, sm: 42, md: 50 }} />
               </Link>
-              <SearchBox sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, maxWidth: 640, mx: 'auto' }} />
+              <SearchBox sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, maxWidth: 620, mx: 'auto' }} />
               <Box sx={{ flex: 1, display: { md: 'none' } }} />
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: { md: 0.5 }, flexShrink: 0 }}>
-                <AccountMenu />
-                <IconButton component={RouterLink} to="/wishlist" color="inherit" aria-label={`Wishlist, ${wishCount} items`}>
-                  <Badge key={wishCount} badgeContent={wishCount} color="error" sx={{ '& .MuiBadge-badge': { animation: `pop .45s ${ease}` } }}>
-                    <FavoriteBorderIcon />
-                  </Badge>
-                </IconButton>
-                <IconButton component={RouterLink} to="/cart" color="inherit" aria-label={`Cart, ${cartCount} items`}>
-                  <Badge key={cartCount} badgeContent={cartCount} color="secondary" sx={{ '& .MuiBadge-badge': { animation: `pop .45s ${ease}`, fontWeight: 700 } }}>
-                    <ShoppingCartOutlinedIcon />
-                  </Badge>
-                </IconButton>
-              </Box>
+              <Stack direction="row" spacing={{ xs: 0.75, md: 1.25 }} sx={{ alignItems: 'center', flexShrink: 0 }}>
+                <AccountMenu round />
+                <Badge key={`w${wishCount}`} badgeContent={wishCount} color="error" overlap="circular" sx={roundBadge}>
+                  <IconButton component={RouterLink} to="/wishlist" aria-label={`Wishlist, ${wishCount} items`} sx={roundIcon}><FavoriteBorderIcon /></IconButton>
+                </Badge>
+                <Badge key={`c${cartCount}`} badgeContent={cartCount} color="secondary" overlap="circular" sx={roundBadge}>
+                  <IconButton component={RouterLink} to="/cart" aria-label={`Cart, ${cartCount} items`} sx={roundIcon}><ShoppingCartOutlinedIcon /></IconButton>
+                </Badge>
+              </Stack>
             </Toolbar>
           ) : (
             <Toolbar disableGutters sx={{ gap: { xs: 0.5, sm: 2 }, minHeight: { xs: 62, md: 80 } }}>
@@ -284,10 +278,9 @@ export default function Layout() {
         </Container>
 
         <Box component="nav" aria-label="Categories" onMouseLeave={hideFlyout} onKeyDown={(event) => { if (event.key === 'Escape') setFlyout(null); }}
-          sx={{ bgcolor: brand.nav.bg, borderTop: `1px solid ${brand.nav.border}`, display: { xs: 'none', md: 'block' }, position: 'relative',
-            ...(market && { borderTop: 0, borderBottom: `1px solid ${brand.nav.border}`, color: brand.ink }) }}>
+          sx={{ bgcolor: brand.nav.bg, borderTop: sunny ? 0 : `1px solid ${brand.nav.border}`, display: { xs: 'none', md: 'block' }, position: 'relative' }}>
           <Container maxWidth="lg">
-            <Stack direction="row" sx={market ? { overflowX: 'auto', alignItems: 'stretch' } : { overflowX: 'auto', mx: -1.5, justifyContent: { md: 'center' } }}>
+            <Stack direction="row" sx={sunny ? { overflowX: 'auto', gap: 1.25, pt: 0.25, pb: 2.25 } : { overflowX: 'auto', mx: -1.5, justifyContent: { md: 'center' } }}>
               {navLinks.map((link) => {
                 const hasMenu = !!(link.columns && link.columns.length);
                 const open = flyout === link.key;
@@ -295,26 +288,18 @@ export default function Layout() {
                   <Button key={link.key} component={RouterLink} to={link.to} data-nav={link.label}
                     aria-haspopup={hasMenu ? 'true' : undefined} aria-expanded={hasMenu ? open : undefined}
                     onMouseEnter={() => (hasMenu ? showFlyout(link.key) : hideFlyout())} onFocus={() => (hasMenu ? showFlyout(link.key) : setFlyout(null))}
-                    startIcon={link.all ? <MenuIcon /> : undefined}
                     endIcon={hasMenu ? <KeyboardArrowDownIcon sx={{ transform: open ? 'rotate(180deg)' : 'none', transition: `transform .25s ${ease}` }} /> : undefined}
-                    sx={{
+                    sx={sunny ? pillSx(link.active, open) : {
                       color: link.active || open ? brand.nav.active : brand.nav.text, px: 1.75, py: 1.5, borderRadius: 0, whiteSpace: 'nowrap', flexShrink: 0, position: 'relative',
                       fontSize: '.88rem', fontWeight: 600, letterSpacing: '.02em',
-                      // The Agro shop's links are in its reading type; its "All categories" a yellow block
-                      ...(market && { fontFamily: brand.fonts.body, textTransform: 'none', letterSpacing: 0, fontSize: '.95rem', px: 1.6, ...(link.end && { ml: 'auto' }) }),
                       bgcolor: open ? brand.nav.openBg : 'transparent', '& .MuiButton-endIcon': { ml: 0.25 },
                       // Underline that grows from the middle on hover and stays for the open page
                       '&::after': {
-                        content: '""', position: 'absolute', left: 14, right: 14, bottom: 0, height: market ? 3 : 2, borderRadius: market ? 0 : 2, bgcolor: brand.nav.underline,
+                        content: '""', position: 'absolute', left: 14, right: 14, bottom: 0, height: 2, borderRadius: 2, bgcolor: brand.nav.underline,
                         transform: link.active || open ? 'scaleX(1)' : 'scaleX(0)', transition: `transform .3s ${ease}`,
                       },
                       '&:hover': { color: brand.nav.active, bgcolor: brand.nav.hoverBg, transform: 'none' },
                       '&:hover::after': { transform: 'scaleX(1)' },
-                      ...(link.all && {
-                        fontFamily: brand.fonts.button, textTransform: 'uppercase', letterSpacing: '.05em', fontSize: '1.05rem', fontWeight: 700, px: 2.5, mr: 1.5,
-                        color: 'secondary.contrastText', bgcolor: open ? 'secondary.light' : 'secondary.main', '& .MuiButton-startIcon': { mr: 1 },
-                        '&::after': { display: 'none' }, '&:hover': { bgcolor: 'secondary.light', color: 'secondary.contrastText', transform: 'none' },
-                      }),
                     }}>
                     {link.label}
                   </Button>
@@ -331,6 +316,7 @@ export default function Layout() {
                 sx={{
                   position: 'absolute', left: 0, right: 0, top: '100%', zIndex: 2, bgcolor: 'background.paper', color: 'text.primary',
                   borderBottom: 1, borderColor: 'divider', boxShadow: `0 22px 40px rgba(${brand.rgb.shadow},.16)`, maxHeight: 'calc(100vh - 190px)', overflowY: 'auto',
+                  ...(sunny && { borderBottom: 0, borderRadius: '0 0 28px 28px' }),
                   visibility: open ? 'visible' : 'hidden', opacity: open ? 1 : 0, transform: open ? 'none' : 'translateY(-8px)', pointerEvents: open ? 'auto' : 'none',
                   transition: `opacity .2s, transform .25s ${ease}, visibility .2s`,
                 }}>
@@ -338,7 +324,8 @@ export default function Layout() {
                   {link.columns.map((column) => (
                     <Box key={column.key} data-flyout-column={column.title} sx={{ minWidth: 0 }}>
                       <Link component={RouterLink} to={column.to} tabIndex={open ? 0 : -1} underline="hover"
-                        sx={{ display: 'block', mb: 1, fontFamily: displayFont, fontWeight: 800, fontSize: '.86rem', letterSpacing: '.06em', textTransform: 'uppercase', color: column.active ? 'secondary.dark' : 'primary.main' }}>
+                        sx={{ display: 'block', mb: 1, fontFamily: displayFont, fontWeight: 800, fontSize: '.86rem', letterSpacing: '.06em', textTransform: 'uppercase', color: column.active ? 'secondary.dark' : 'primary.main',
+                          ...(sunny && { fontWeight: 600, fontSize: '1rem', letterSpacing: 0, textTransform: 'none', color: column.active ? 'secondary.dark' : 'primary.dark' }) }}>
                         {column.title}
                       </Link>
                       {column.items.map((entry) => (
@@ -347,6 +334,7 @@ export default function Layout() {
                             display: 'block', py: 0.85, borderBottom: 1, borderColor: 'divider', color: entry.active ? 'primary.main' : 'text.primary', fontWeight: entry.active ? 700 : 400,
                             fontSize: '.88rem', letterSpacing: '.03em', textTransform: 'uppercase', overflowWrap: 'anywhere', transition: `color .2s, padding-left .25s ${ease}`,
                             '&:hover, &:focus-visible': { color: 'primary.main', pl: 0.75 },
+                            ...(sunny && { fontSize: '.95rem', letterSpacing: 0, textTransform: 'none', borderColor: brand.lineSoft }),
                           }}>
                           {entry.label}
                         </Link>
@@ -366,7 +354,7 @@ export default function Layout() {
         </Box>
         <Divider />
         <List component="nav" aria-label="Categories">
-          {drawerLinks.map((link) => [
+          {navLinks.map((link) => [
             <ListItemButton key={link.key} component={RouterLink} to={link.to} selected={link.active}>
               <ListItemText primary={link.label} />
             </ListItemButton>,

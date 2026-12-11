@@ -22,9 +22,15 @@ import { brand } from '../brand.js';
 // Shows only the icon on phones
 const buttonSx = { minWidth: 0, '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } }, '& .MuiButton-endIcon': { ml: 0.25, display: { xs: 'none', sm: 'inherit' } } };
 const Label = ({ children }) => <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{children}</Box>;
+// With `round` (the Agro shop's header) only the icon, in a soft mint circle
+const roundSx = {
+  minWidth: 0, width: { xs: 40, md: 46 }, height: { xs: 40, md: 46 }, p: 0, borderRadius: '50%', bgcolor: brand.mint, color: 'primary.dark',
+  '& .MuiButton-startIcon': { m: 0 }, '& .MuiButton-endIcon': { display: 'none' }, '&:hover': { bgcolor: brand.tintLine, transform: 'none' },
+};
 
 // Header button: "Sign in" for guests, a dropdown with the account links and Sign out for customers
-export default function AccountMenu() {
+export default function AccountMenu({ round = false }) {
+  const sx = round ? roundSx : buttonSx;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const customer = useSelector((state) => state.account.customer);
@@ -32,8 +38,8 @@ export default function AccountMenu() {
 
   if (!customer) {
     return (
-      <Button component={RouterLink} to="/login" color="inherit" startIcon={<PersonOutlinedIcon />} aria-label="Sign in" sx={buttonSx}>
-        <Label>Sign in</Label>
+      <Button component={RouterLink} to="/login" color="inherit" startIcon={<PersonOutlinedIcon />} aria-label="Sign in" sx={sx}>
+        {!round && <Label>Sign in</Label>}
       </Button>
     );
   }
@@ -55,10 +61,10 @@ export default function AccountMenu() {
 
   return (
     <>
-      <Button color="inherit" startIcon={<PersonOutlinedIcon />} endIcon={<KeyboardArrowDownIcon />} sx={buttonSx}
+      <Button color="inherit" startIcon={<PersonOutlinedIcon />} endIcon={<KeyboardArrowDownIcon />} sx={sx}
         id="account-button" aria-label="My account" aria-haspopup="menu" aria-controls={anchor ? 'account-menu' : undefined} aria-expanded={anchor ? 'true' : undefined}
         onClick={(event) => setAnchor(event.currentTarget)}>
-        <Label>My account</Label>
+        {!round && <Label>My account</Label>}
       </Button>
       <Menu id="account-menu" anchorEl={anchor} open={!!anchor} onClose={close}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}

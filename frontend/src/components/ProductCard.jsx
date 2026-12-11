@@ -11,6 +11,7 @@ import IconButton from '@mui/material/IconButton';
 import Skeleton from '@mui/material/Skeleton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 import CheckIcon from '@mui/icons-material/Check';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -25,7 +26,7 @@ import { displayFont, ease, shadows } from '../theme.js';
 import { discountOf, signInPath } from '../utils/format.js';
 import { Reveal } from './motion.jsx';
 import { brand } from '../brand.js';
-import { condensed, market } from './market.jsx';
+import { sunny } from './sunny.jsx';
 
 // A product without a photo shows on one of the shop's soft colours
 const TONES = brand.photoTones;
@@ -187,8 +188,8 @@ export function ProductGridSkeleton({ count = 4, columns = 4 }) {
   return (
     <Box sx={gridSx(columns)} role="status" aria-label="Loading products">
       {Array.from({ length: count }, (_, i) => (
-        <Card key={i} sx={{ borderRadius: market ? 1 : 4 }}>
-          <Skeleton variant="rectangular" animation="wave" sx={{ aspectRatio: market ? '1 / 1' : '4 / 3', height: 'auto' }} />
+        <Card key={i} sx={{ borderRadius: sunny ? '24px' : 4 }}>
+          <Skeleton variant="rectangular" animation="wave" sx={{ aspectRatio: sunny ? '1 / 1' : '4 / 3', height: 'auto' }} />
           <CardContent>
             <Skeleton width="40%" />
             <Skeleton width="85%" height={28} />
@@ -203,7 +204,7 @@ export function ProductGridSkeleton({ count = 4, columns = 4 }) {
 
 // The product card of the shop's look
 export default function ProductCard(props) {
-  return market ? <MarketCard {...props} /> : <ModernCard {...props} />;
+  return sunny ? <SunnyCard {...props} /> : <ModernCard {...props} />;
 }
 
 // The modern premium card (Kurinji Roots): a tall photo that fills its frame and zooms gently on
@@ -251,50 +252,90 @@ function ModernCard({ product, moveToCart = false }) {
   );
 }
 
-// A label on the corner of a market card's photo
-const tagSx = { position: 'absolute', top: 10, left: 10, px: 1, py: 0.25, ...condensed, fontSize: '.86rem', letterSpacing: '.05em', lineHeight: 1.5 };
+// A pill on the corner of a sunny card's photo
+const tagSx = { position: 'absolute', top: 10, left: 10, px: 1.25, py: 0.4, borderRadius: 99, fontSize: '.8rem', fontWeight: 800, lineHeight: 1.4 };
 
-// The Agro shop's card (a farm-supply store's): a square photo in a bordered white card with the
-// offer in orange on it; beneath, the category, the name, the price in bold condensed figures and a
-// yellow "Add to cart" across the card
-function MarketCard({ product, moveToCart = false }) {
+// The sunny card's round orange "+": adds one to the cart (a tick for a moment after), or opens the
+// product's page for a product in pack sizes. Greyed when sold out or when all its stock is in the cart.
+export function QuickAdd({ product }) {
+  const dispatch = useDispatch();
+  const inCart = useSelector(selectInCart(product.id));
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (!added) return undefined;
+    const timer = setTimeout(() => setAdded(false), 1600);
+    return () => clearTimeout(timer);
+  }, [added]);
+
+  const soldOut = product.stock < 1;
+  const allInCart = !soldOut && inCart >= product.stock;
+  const sx = {
+    width: 42, height: 42, flexShrink: 0, color: '#fff', bgcolor: added ? 'primary.main' : 'secondary.main',
+    boxShadow: `0 8px 18px rgba(${added ? brand.rgb.primary : brand.rgb.secondary},.35)`, transition: 'background-color .2s, box-shadow .2s, transform .2s',
+    '&:hover': { bgcolor: added ? 'primary.dark' : 'secondary.dark', transform: 'scale(1.06)' },
+    '&.Mui-disabled': { bgcolor: brand.lineStrong, color: '#fff', boxShadow: 'none' },
+  };
+  if ((product.variants || []).length > 0) {
+    return (
+      <IconButton component={RouterLink} to={`/product/${product.slug}`} disabled={soldOut} aria-label={soldOut ? `Out of stock: ${product.name}` : `Choose a size: ${product.name}`} data-quick-add={product.id} sx={sx}>
+        <TuneIcon sx={{ fontSize: 21 }} />
+      </IconButton>
+    );
+  }
+  let label = `Add to cart: ${product.name}`;
+  if (soldOut) label = `Out of stock: ${product.name}`;
+  else if (added) label = `Added: ${product.name}`;
+  else if (allInCart) label = `All in cart: ${product.name}`;
+  return (
+    <IconButton onClick={() => { dispatch(addItem({ id: product.id, qty: 1 })); setAdded(true); }} disabled={soldOut || allInCart} aria-label={label} data-quick-add={product.id} sx={sx}>
+      {added ? <CheckIcon key="added" sx={{ fontSize: 22, animation: `pop .45s ${ease}` }} /> : <AddIcon sx={{ fontSize: 24 }} />}
+    </IconButton>
+  );
+}
+
+// The Agro shop's card (its sunny look): a white card with rounded corners and a soft shadow, the
+// square photo rounded inside it with the offer in an orange pill and a round white heart; beneath,
+// the name, the pack, the price in green and the round orange "+". On the wishlist page the "+" is
+// a "Move to cart" across the card.
+function SunnyCard({ product, moveToCart = false }) {
   const money = useMoney();
   const off = discountOf(product);
   const sizes = (product.variants || []).length;
+  const pack = [product.brand && product.brand !== brand.logo.name ? product.brand : '', sizes > 1 ? `${sizes} sizes` : product.unit].filter(Boolean).join(' · ');
   return (
     <Box data-product-card={product.id}
-      sx={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 1, overflow: 'hidden',
-        transition: 'border-color .2s, box-shadow .25s', '&:hover': { borderColor: 'primary.main', boxShadow: `0 12px 28px rgba(${brand.rgb.shadow},.12)` }, '&:hover .product-photo': { transform: 'scale(1.05)' } }}>
-      <Box sx={{ position: 'relative', aspectRatio: '1 / 1', overflow: 'hidden', bgcolor: brand.photoBg }}>
+      sx={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper', borderRadius: { xs: '20px', sm: '24px' }, p: { xs: 1, sm: 1.5 },
+        boxShadow: `0 10px 30px rgba(${brand.rgb.shadow},.09)`, transition: `transform .3s ${ease}, box-shadow .3s`,
+        '&:hover': { transform: 'translateY(-4px)', boxShadow: `0 18px 40px rgba(${brand.rgb.shadow},.14)` }, '&:hover .product-photo': { transform: 'scale(1.05)' } }}>
+      <Box sx={{ position: 'relative', aspectRatio: '1 / 1', overflow: 'hidden', borderRadius: { xs: '14px', sm: '18px' }, bgcolor: brand.photoBg }}>
         <Box component={RouterLink} to={`/product/${product.slug}`} aria-label={product.name} sx={{ display: 'block', width: '100%', height: '100%' }}>
           <Box className="product-photo" sx={{ width: '100%', height: '100%', transition: `transform .7s ${ease}` }}><ProductImage product={product} cover /></Box>
         </Box>
         {product.stock < 1 && <Box data-sold-out sx={{ ...tagSx, color: '#fff', bgcolor: 'error.main' }}>Out of stock</Box>}
-        {product.stock > 0 && off > 0 && <Box data-discount={off} sx={{ ...tagSx, color: '#fff', bgcolor: brand.offer }}>{off}% off</Box>}
-        {product.stock > 0 && !off && product.featured === 1 && <Box sx={{ ...tagSx, color: 'secondary.contrastText', bgcolor: 'secondary.main' }}>Bestseller</Box>}
-        <WishButton product={product} sx={{ position: 'absolute', top: 6, right: 6, fontSize: 20, bgcolor: 'rgba(255,255,255,.92)', '&:hover': { bgcolor: '#fff' } }} />
+        {product.stock > 0 && off > 0 && <Box data-discount={off} sx={{ ...tagSx, color: '#fff', bgcolor: brand.offer }}>-{off}%</Box>}
+        {product.stock > 0 && !off && product.featured === 1 && <Box sx={{ ...tagSx, color: 'primary.dark', bgcolor: '#fff' }}>Bestseller</Box>}
+        <WishButton product={product} sx={{ position: 'absolute', top: 8, right: 8, width: 36, height: 36, fontSize: 19, color: '#e0533d', bgcolor: '#fff', boxShadow: `0 4px 12px rgba(${brand.rgb.shadow},.12)`, '&:hover': { bgcolor: '#fff', color: 'error.main' } }} />
       </Box>
-      <Box sx={{ p: { xs: 1.25, sm: 1.75 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
-        {product.category_name && (
-          <Typography noWrap sx={{ color: 'primary.main', fontSize: '.7rem', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', mb: 0.4 }}>{product.category_name}</Typography>
-        )}
+      <Box sx={{ px: { xs: 0.5, sm: 0.75 }, pt: 1.5, pb: 0.5, flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Typography component={RouterLink} to={`/product/${product.slug}`}
-          sx={{ color: 'text.primary', textDecoration: 'none', fontWeight: 600, fontSize: { xs: '.95rem', sm: '1.02rem' }, lineHeight: 1.3, mb: 0.4,
+          sx={{ color: 'text.primary', textDecoration: 'none', fontWeight: 800, fontSize: { xs: '.95rem', sm: '1rem' }, lineHeight: 1.3, mb: 0.25,
             display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', '&:hover': { color: 'primary.main' } }}>{product.name}</Typography>
-        {product.brand && product.brand !== brand.logo.name && <Typography variant="body2" color="text.secondary" data-brand noWrap sx={{ mb: 0.4 }}>{product.brand}</Typography>}
-        <Stars rating={product.rating} count={product.rating_count} sx={{ mb: 0.5 }} />
-        <Box sx={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 0.75, mt: 'auto', pt: 0.5 }}>
-          <Typography component="span" sx={{ fontFamily: brand.fonts.display, fontWeight: 700, fontSize: { xs: '1.4rem', sm: '1.65rem' }, lineHeight: 1.1, color: 'primary.dark' }}>
-            {fromPrice(product) ? <Box component="span" sx={{ fontSize: '.62em', mr: 0.5 }}>FROM</Box> : null}{money(product.price)}
-          </Typography>
-          {off > 0 && <Typography component="span" variant="body2" color="text.secondary" data-mrp sx={{ textDecoration: 'line-through' }}>{money(product.mrp)}</Typography>}
-          {product.unit && <Typography component="span" variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>· {sizes > 1 ? `${sizes} sizes` : product.unit}</Typography>}
+        {pack && <Typography noWrap data-pack sx={{ color: 'text.secondary', fontSize: '.86rem', fontWeight: 600 }}>{pack}</Typography>}
+        <Stars rating={product.rating} count={product.rating_count} sx={{ mt: 0.4 }} />
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mt: 'auto', pt: 1.25 }}>
+          <Box sx={{ minWidth: 0, display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 0.75 }}>
+            <Typography component="span" sx={{ fontWeight: 800, fontSize: { xs: '1.1rem', sm: '1.3rem' }, lineHeight: 1.2, color: 'primary.dark', whiteSpace: 'nowrap' }}>
+              {fromPrice(product) ? <Box component="span" sx={{ fontSize: '.7em', fontWeight: 700, mr: 0.4 }}>From</Box> : null}{money(product.price)}
+            </Typography>
+            {off > 0 && <Typography component="span" data-mrp sx={{ color: 'text.disabled', fontSize: '.86rem', textDecoration: 'line-through', whiteSpace: 'nowrap' }}>{money(product.mrp)}</Typography>}
+          </Box>
+          {!moveToCart && <QuickAdd product={product} />}
         </Box>
-        <Box sx={{ mt: 1.25 }}>
-          <AddToCartButton product={product} move={moveToCart} variant="contained" color="secondary"
-            sx={{ py: 1, borderRadius: 1, fontSize: { xs: '.9rem', sm: '1rem' }, backgroundImage: 'none', boxShadow: 'none',
-              '&:hover': { bgcolor: 'secondary.light', backgroundImage: 'none', boxShadow: 'none', transform: 'none' } }} />
-        </Box>
+        {moveToCart && (
+          <Box sx={{ mt: 1.25 }}>
+            <AddToCartButton product={product} move sx={{ py: 0.9, borderRadius: 99, fontWeight: 800, backgroundImage: 'none' }} />
+          </Box>
+        )}
       </Box>
     </Box>
   );

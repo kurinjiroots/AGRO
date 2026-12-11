@@ -1,7 +1,7 @@
 // The look of each shop: colours, fonts, shapes and the picture in its logo mark. theme.js and the
 // shop's components take every brand colour from here, so changing a value restyles the shop.
 //
-//   Agro (shop)    field green and harvest yellow, tall condensed capitals, square corners: a farm-supply store
+//   Agro (shop)    leaf green and sun orange on white with mint, cream and sky panels, rounded type, pills
 //   Agro (panels)  fresh teal and lime on a cool white, a rounded sans-serif, a leaf
 //   Kurinji Roots  the violet of the Kurinji flower that blooms on the hills, with honey gold,
 //                  on warm cream; a soft serif for headings, pill-shaped buttons, hills
@@ -52,8 +52,8 @@ const BRANDS = {
     // The logo (brand/kurinji-roots-agro): the KR monogram with a sprig, the name and the line beneath
     logo: { name: 'Kurinji Roots', tag: 'Agro · Farm supplies' },
     // 'app': cards, gradients and a dark menu bar. 'boutique': Kurinji Roots' own layout (see components/boutique)
-    // 'modern': the clean premium layout (Layout.jsx, pages/Home.jsx). 'market': the Agro shop's
-    // farm-supply store (a green header, pages/HomeMarket.jsx)
+    // 'modern': the clean premium layout (Layout.jsx, pages/Home.jsx). 'sunny': the Agro shop's
+    // sunny and friendly one (pill menu, rounded panels, pages/HomeSunny.jsx)
     style: 'modern',
     topStrip: '#0b3b38',
     nav: { bg: '#fff', text: '#24393a', active: '#0f766e', hoverBg: 'rgba(15,118,110,.05)', openBg: 'rgba(15,118,110,.06)', underline: '#0f766e', border: '#e6eeec' },
@@ -82,81 +82,80 @@ const BRANDS = {
     benefitTones: ['#0d9488', '#65a30d', '#2b84c4', '#6f58c9'],
   },
 
-  // The Agro shop's own look (kurinjiagro.com; its admin and seller panels keep the teal above): a
-  // busy, trusted farm-supply store. Field green with harvest yellow for what to press (search,
-  // add to cart, offers), as in its KA logo; tall condensed capitals (Barlow Condensed) for
-  // headings and buttons, Barlow for reading, square corners (Layout.jsx, pages/HomeMarket.jsx)
-  market: {
-    primary: { main: '#166534', dark: '#14532d', light: '#22a05a', mid: '#15803d', contrastText: '#fff' },
-    secondary: { main: '#ffc61a', dark: '#a16207', light: '#ffd75e', contrastText: '#17231b' },
-    // The offer on a product (its "% OFF")
-    offer: '#c2410c',
-    deep: '#0f3d22',
-    deepest: '#0b2e19',
-    bg: '#f3f5f1',
+  // The Agro shop's own look (kurinjiagro.com; its admin and seller panels keep the teal above):
+  // sunny and friendly, for farmers and home gardeners alike. Fresh leaf green with sun orange
+  // for what to press (add to cart, offers), as in its KA logo, on white with soft mint, cream
+  // and sky panels; rounded type (Poppins headings, Nunito to read), pill buttons, large soft
+  // corners (Layout.jsx, pages/HomeSunny.jsx)
+  sunny: {
+    primary: { main: '#1f9d55', dark: '#0f6b37', light: '#4cc27e', mid: '#17874a', contrastText: '#fff' },
+    secondary: { main: '#ff8a1f', dark: '#d26a0b', light: '#ffb547', contrastText: '#fff' },
+    // The offer on a product (its "-20%")
+    offer: '#ff8a1f',
+    deep: '#0f6b37',
+    deepest: '#0f3d24',
+    bg: '#fff',
     paper: '#fff',
-    ink: '#17231b',
-    muted: '#5b6b60',
-    line: '#dfe5dc',
-    tint: '#e3f1e6',
-    tintSoft: '#f0f7f1',
-    tintMid: '#e8f4ea',
-    tintBubble: '#e6f2e9',
-    tintCard: '#f5faf6',
-    tintLine: '#d5e8da',
-    lineStrong: '#cdd6cf',
-    lineSoft: '#e6ebe5',
-    canvas: '#edf1eb',
-    track: '#dcebdf',
-    photoBg: '#eef2ec',
-    selection: '#ffe58a',
+    ink: '#1d2b22',
+    muted: '#64746a',
+    line: '#e3ebe6',
+    // The soft panels: mint, cream (sun) and sky
+    mint: '#e9f9ef',
+    sun: '#fff3df',
+    sky: '#e7f4fe',
+    // The light grey-green of the search box and the menu's pills
+    field: '#f2f6f3',
+    tint: '#e9f9ef',
+    tintSoft: '#f4fcf7',
+    tintMid: '#eefaf2',
+    tintBubble: '#e9f9ef',
+    tintCard: '#f7fdf9',
+    tintLine: '#d6efdf',
+    lineStrong: '#d5e0da',
+    lineSoft: '#edf2ef',
+    canvas: '#f2f6f3',
+    track: '#d8f0e1',
+    photoBg: '#f2f6f3',
+    selection: '#ffe2c4',
     rgb: {
-      primary: '22,101,52', primaryLight: '34,160,90', primaryDark: '20,83,45', secondary: '255,198,26',
-      shadow: '15,40,25', menuShadow: '15,40,25', overlay: '8,36,19', ink: '23,35,27', glow: '255,198,26',
+      primary: '31,157,85', primaryLight: '76,194,126', primaryDark: '15,107,55', secondary: '255,138,31',
+      shadow: '20,60,35', menuShadow: '20,60,35', overlay: '15,61,36', ink: '29,43,34', glow: '255,181,71',
     },
     fonts: {
-      display: '"Barlow Condensed", "Arial Narrow", system-ui, sans-serif',
-      body: 'Barlow, system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
-      button: '"Barlow Condensed", "Arial Narrow", system-ui, sans-serif',
+      display: 'Poppins, system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+      body: '"Nunito Variable", Nunito, system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+      button: '"Nunito Variable", Nunito, system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
       headingWeight: 700,
-      headingSpacing: '.01em',
-      // Buttons in bold condensed capitals, a little larger than usual
-      buttonCase: 'uppercase',
-      buttonSpacing: '.06em',
-      buttonSize: '1rem',
+      headingSpacing: '-.02em',
     },
-    buttonRadius: 3,
-    // The unit of every rounded corner (px; the others' 8): crisper corners all through the shop
-    radius: 3,
-    markRadius: 1,
+    buttonRadius: 999,
+    markRadius: '50%',
     mark: 'leaf',
     // The logo (brand/kurinji-roots-agro): the KA monogram in a hexagon, the name and the line beneath
     logo: { name: 'Kurinji Agro', tag: 'Seeds · Tools · Chemicals' },
-    style: 'market',
-    topStrip: '#0b2e19',
-    // The header itself is green (the logo, search and cart on it)
-    header: '#166534',
-    nav: { bg: '#fff', text: '#24332a', active: '#166534', hoverBg: 'rgba(22,101,52,.05)', openBg: 'rgba(22,101,52,.06)', underline: '#ffc61a', border: '#dfe5dc' },
-    footer: '#0b2e19',
-    banner: 'linear-gradient(120deg, #0b2e19, #14532d, #15803d, #14532d)',
-    loaderBar: 'linear-gradient(90deg, #ffd75e 0%, #ffc61a 45%, #15803d 100%)',
-    loaderGlow: '0 0 10px rgba(255,198,26,.7), 0 0 4px rgba(21,128,61,.6)',
+    style: 'sunny',
+    topStrip: '#1f9d55',
+    nav: { bg: '#fff', text: '#1d2b22', active: '#fff', hoverBg: '#e9f9ef', openBg: '#e9f9ef', underline: '#1f9d55', border: '#e3ebe6' },
+    footer: '#0f3d24',
+    banner: 'linear-gradient(120deg, #0f3d24, #0f6b37, #1f9d55, #0f6b37)',
+    loaderBar: 'linear-gradient(90deg, #ffb547 0%, #ff8a1f 45%, #1f9d55 100%)',
+    loaderGlow: '0 0 10px rgba(255,138,31,.6), 0 0 4px rgba(31,157,85,.6)',
     categoryTones: [
-      ['#dff0e3', '#f3faf5', '#15803d'],
-      ['#fff1bd', '#fffaeb', '#a16207'],
-      ['#e3eef9', '#f5f9fd', '#2b6cb0'],
-      ['#fde4d8', '#fff6f1', '#c2410c'],
-      ['#e9f2d5', '#f7fbef', '#4d7c0f'],
-      ['#efe6d6', '#faf6ef', '#8a5a2b'],
+      ['#e9f9ef', '#f4fcf7', '#1f9d55'],
+      ['#fff3df', '#fffaf1', '#d26a0b'],
+      ['#e7f4fe', '#f4faff', '#2b84c4'],
+      ['#fde8e4', '#fff6f4', '#d2553d'],
+      ['#f1ecfb', '#faf8fe', '#7a5cc9'],
+      ['#fdf6d6', '#fffcee', '#a8870f'],
     ],
     photoTones: [
-      { bgcolor: '#dff0e3', color: '#15803d' },
-      { bgcolor: '#fff1bd', color: '#a16207' },
-      { bgcolor: '#e3eef9', color: '#2b6cb0' },
-      { bgcolor: '#e9f2d5', color: '#4d7c0f' },
-      { bgcolor: '#f1ede4', color: '#7a6a4f' },
+      { bgcolor: '#e9f9ef', color: '#1f9d55' },
+      { bgcolor: '#fff3df', color: '#d26a0b' },
+      { bgcolor: '#e7f4fe', color: '#2b84c4' },
+      { bgcolor: '#fdf6d6', color: '#a8870f' },
+      { bgcolor: '#f1ecfb', color: '#7a5cc9' },
     ],
-    benefitTones: ['#15803d', '#a16207', '#2b6cb0', '#c2410c'],
+    benefitTones: ['#1f9d55', '#ff8a1f', '#2b84c4', '#7a5cc9'],
   },
 
   hills: {
@@ -225,7 +224,7 @@ const BRANDS = {
 
 function pick() {
   if (SITE === 'hills') return BRANDS.hills;
-  if (SITE === 'agro') return BRANDS.market;
+  if (SITE === 'agro') return BRANDS.sunny;
   // The admin panel wears the colours of the shop it is working on, so it is plain which one
   // that is (and banner previews look as they will in the shop). The seller panel wears this
   // project's shop's (HOME). Both keep their own type and shapes.

@@ -9,7 +9,7 @@ import { Loading } from './components/ui.jsx';
 import { TopProgress } from './components/Loader.jsx';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
-import HomeMarket from './pages/HomeMarket.jsx';
+import HomeSunny from './pages/HomeSunny.jsx';
 import Shop from './pages/Shop.jsx';
 import Categories from './pages/Categories.jsx';
 import Product from './pages/Product.jsx';
@@ -34,9 +34,9 @@ import { BUSINESS_NAME, isShop, SITE } from './site.js';
 import { brand } from './brand.js';
 
 // Both shops share the page frame and pages; each brings its own colours, words and logo
-// (brand.js). The Agro shop's market look has a home page of its own.
+// (brand.js). The Agro shop's sunny look has a home page of its own.
 const ShopFrame = Layout;
-const HomePage = brand.style === 'market' ? HomeMarket : Home;
+const HomePage = brand.style === 'sunny' ? HomeSunny : Home;
 const CategoriesPage = Categories;
 const AboutPage = About;
 

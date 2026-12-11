@@ -14,7 +14,6 @@ import { panel } from '../theme.js';
 import { formatMoney, STATUS_LABELS } from '../utils/format.js';
 import { brand } from '../brand.js';
 import { Ornament } from './boutique/parts.jsx';
-import { market, MarketTitle } from './market.jsx';
 
 export { Loading } from './Loader.jsx';
 
@@ -33,17 +32,8 @@ export function TablePanel({ children }) {
   return <TableContainer component={Paper} sx={{ ...panel, '& tbody tr:last-child td': { borderBottom: 0 } }}>{children}</TableContainer>;
 }
 
-// Page title with an optional action on the right (the Agro shop's market look: in its bold
-// condensed capitals behind the yellow bar)
+// Page title with an optional action on the right
 export function PageHeader({ title, action, subtitle }) {
-  if (market) {
-    return (
-      <Box data-page-header sx={{ mb: { xs: 2.5, md: 3.5 } }}>
-        <MarketTitle as="h1" size="lg" title={title} sx={{ mb: 0 }}>{action}</MarketTitle>
-        {subtitle && <Typography color="text.secondary" sx={{ mt: 1 }}>{subtitle}</Typography>}
-      </Box>
-    );
-  }
   if (boutique) {
     return (
       <Box data-page-header sx={{ textAlign: 'center', mb: { xs: 3.5, md: 5 } }}>

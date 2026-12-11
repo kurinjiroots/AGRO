@@ -29,10 +29,10 @@ const API = 'http://localhost:3000';
 // The colours match src/brand.js. The loader shows the shop's KR monogram (the panels show
 // this project's shop's), as the app's own loader does once it has started.
 const SHOP_PAGE = {
-  agro: { title: 'Kurinji Roots Agro', colour: '#166534', track: '#dcebdf', bg: '#f3f5f1', text: '#5b6b60', mark: AGRO_ART.mark },
+  agro: { title: 'Kurinji Roots Agro', colour: '#1f9d55', track: '#d8f0e1', bg: '#ffffff', text: '#64746a', mark: AGRO_ART.mark },
   hills: { title: 'Kurinji Roots', colour: '#5b3d8f', track: '#e6dcf2', bg: '#f8f4ec', text: '#6b6275', mark: HILLS_ART.mark },
 };
-// The panels keep their own colour: the Agro shop's field green is its shop's alone (src/brand.js)
+// The panels keep their own colour: the Agro shop's leaf green is its shop's alone (src/brand.js)
 const PANEL_COLOUR = { agro: { colour: '#0f766e', track: '#d3ebe7' }, hills: {} };
 const panelPage = (name) => ({ ...SHOP_PAGE[HOME], ...PANEL_COLOUR[HOME], title: `${name} · ${SHOP_PAGE[HOME].title}`, bg: '#f3f5f9', text: '#64748b' });
 const PAGE = { ...SHOP_PAGE, admin: panelPage('Admin'), seller: panelPage('Seller panel') };

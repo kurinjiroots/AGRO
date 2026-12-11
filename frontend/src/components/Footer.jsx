@@ -9,16 +9,12 @@ import Typography from '@mui/material/Typography';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
-import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
 import Logo from './Logo.jsx';
 import PaymentMethods from './PaymentMethods.jsx';
-import { useCategoryTree, useMoney } from '../hooks.js';
-import { shopCopy, SITE, siteUrl, STORES } from '../site.js';
+import { useCategoryTree } from '../hooks.js';
+import { SITE, siteUrl, STORES } from '../site.js';
 import { brand } from '../brand.js';
-import { condensed, market } from './market.jsx';
+import { sunny } from './sunny.jsx';
 
 const muted = 'rgba(255,255,255,.72)';
 // The other shop of the two, for a link to it
@@ -28,7 +24,8 @@ function Column({ title, children }) {
   return (
     <Box>
       <Typography component="h2" sx={{ color: '#fff', fontWeight: 700, fontSize: '.8rem', letterSpacing: '.08em', textTransform: 'uppercase', mb: 1.5,
-        ...(market && { ...condensed, fontSize: '1.08rem', letterSpacing: '.06em', color: brand.secondary.main }) }}>
+        // The Agro shop's: in its display type, as they are written
+        ...(sunny && { fontFamily: brand.fonts.display, fontWeight: 600, fontSize: '1.05rem', letterSpacing: 0, textTransform: 'none' }) }}>
         {title}
       </Typography>
       <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>{children}</Stack>
@@ -54,42 +51,13 @@ function Info({ icon, href, children }) {
   );
 }
 
-// The Agro shop's promises, in a green band above its footer on every page
-function Promises({ settings }) {
-  const money = useMoney();
-  const items = [
-    [LocalShippingOutlinedIcon, 'Free delivery', settings.free_shipping_over > 0 ? `On orders over ${money(settings.free_shipping_over)}` : 'Packed and sent with care'],
-    [VerifiedOutlinedIcon, 'Genuine products', shopCopy.quality],
-    [LockOutlinedIcon, 'Secure payment', 'UPI, cards & net banking'],
-    [SupportAgentOutlinedIcon, 'Expert help', 'Ask us before you buy'],
-  ];
-  return (
-    <Box data-promises sx={{ bgcolor: 'primary.main', color: '#fff' }}>
-      <Container maxWidth="lg" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: { xs: 2.5, md: 3 }, py: { xs: 3, md: 3.75 } }}>
-        {items.map(([Icon, title, text]) => (
-          <Stack key={title} direction="row" spacing={{ xs: 1.25, md: 1.75 }} sx={{ alignItems: 'center', minWidth: 0 }}>
-            <Box sx={{ width: { xs: 40, md: 52 }, height: { xs: 40, md: 52 }, borderRadius: '50%', bgcolor: 'secondary.main', color: 'primary.dark', display: 'grid', placeItems: 'center', flexShrink: 0, '& svg': { fontSize: { xs: 21, md: 26 } } }}>
-              <Icon />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography component="p" sx={{ ...condensed, fontSize: { xs: '.98rem', md: '1.2rem' }, lineHeight: 1.15 }}>{title}</Typography>
-              <Typography variant="body2" sx={{ color: 'rgba(255,255,255,.8)', fontSize: { xs: '.78rem', md: '.88rem' } }}>{text}</Typography>
-            </Box>
-          </Stack>
-        ))}
-      </Container>
-    </Box>
-  );
-}
-
 export default function Footer() {
   const settings = useSelector((state) => state.store.settings);
   const customer = useSelector((state) => state.account.customer);
   const categories = useCategoryTree();
 
   return (
-    <Box component="footer" sx={{ bgcolor: brand.footer, color: muted, mt: market ? 6 : 4, position: 'relative' }}>
-      {market && <Promises settings={settings} />}
+    <Box component="footer" sx={{ bgcolor: brand.footer, color: muted, mt: sunny ? 8 : 4, position: 'relative' }}>
       <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
         <Box sx={{ display: 'grid', gap: { xs: 4, md: 5 }, gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)', md: '1.6fr 1fr 1fr 1fr' } }}>
           <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }}>

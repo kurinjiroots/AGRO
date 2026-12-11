@@ -12,14 +12,11 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/dm-sans';
-// The Agro shop's type (brand.js): Barlow to read, Barlow Condensed for headings and buttons
-import '@fontsource/barlow/400.css';
-import '@fontsource/barlow/500.css';
-import '@fontsource/barlow/600.css';
-import '@fontsource/barlow/700.css';
-import '@fontsource/barlow-condensed/600.css';
-import '@fontsource/barlow-condensed/700.css';
-import '@fontsource/barlow-condensed/800.css';
+// The Agro shop's type (brand.js): Poppins for headings, Nunito to read and on buttons
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/700.css';
+import '@fontsource-variable/nunito';
 import { reduxStore } from './app/store.js';
 import { theme } from './theme.js';
 import App from './App.jsx';
