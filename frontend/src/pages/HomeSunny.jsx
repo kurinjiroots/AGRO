@@ -154,8 +154,8 @@ function SunnyHero({ banners, settings, photos, spot, seedsLink }) {
       {/* The photo in its blob, with the little cards on it */}
       <Box sx={{ position: 'relative', alignSelf: 'stretch', minHeight: { xs: 0, md: 360 }, mt: { xs: 3.5, md: 0 } }}>
         <Box key={image || 'none'} data-hero-photo
-          sx={{ position: { xs: 'relative', md: 'absolute' }, right: { md: 28, lg: 70 }, top: { md: '50%' }, transform: { md: 'translateY(-50%)' },
-            width: { xs: '100%', md: 400, lg: 500 }, maxWidth: { md: 'calc(100% - 40px)' }, aspectRatio: { xs: '6 / 5', md: '50 / 42' },
+          sx={{ position: { xs: 'relative', md: 'absolute' }, right: { md: 28, lg: '7%' }, top: { md: '50%' }, transform: { md: 'translateY(-50%)' },
+            width: { xs: '100%', md: 400, lg: 'min(82%, 530px)' }, maxWidth: { md: 'calc(100% - 40px)' }, aspectRatio: { xs: '6 / 5', md: '50 / 42' },
             borderRadius: BLOB, overflow: 'hidden', bgcolor: brand.track, boxShadow: `0 30px 60px rgba(${brand.rgb.primaryDark},.2)`, animation: `fadeIn .9s ${ease} both` }}>
           {image
             ? <Box component="img" src={photo(image)} alt="" sx={fillImg} />

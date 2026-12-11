@@ -10,6 +10,10 @@ import { brand } from '../brand.js';
 
 export const sunny = brand.style === 'sunny';
 
+// The Agro shop's pages are wider than Kurinji Roots' (1440px on big screens, not 1200px), so
+// a wide screen is not left with broad empty margins. Spread into a <Container maxWidth="lg">'s sx.
+export const wide = sunny ? { maxWidth: { lg: 1440 } } : {};
+
 // The display type (Poppins), for titles
 export const display = { fontFamily: brand.fonts.display, fontWeight: 700, letterSpacing: '-.02em' };
 

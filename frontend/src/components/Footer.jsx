@@ -14,7 +14,7 @@ import PaymentMethods from './PaymentMethods.jsx';
 import { useCategoryTree } from '../hooks.js';
 import { SITE, siteUrl, STORES } from '../site.js';
 import { brand } from '../brand.js';
-import { sunny } from './sunny.jsx';
+import { sunny, wide } from './sunny.jsx';
 
 const muted = 'rgba(255,255,255,.72)';
 // The other shop of the two, for a link to it
@@ -58,7 +58,7 @@ export default function Footer() {
 
   return (
     <Box component="footer" sx={{ bgcolor: brand.footer, color: muted, mt: sunny ? 8 : 4, position: 'relative' }}>
-      <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="lg" sx={{ ...wide, py: { xs: 4, md: 6 } }}>
         <Box sx={{ display: 'grid', gap: { xs: 4, md: 5 }, gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)', md: '1.6fr 1fr 1fr 1fr' } }}>
           <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }}>
             <Box sx={{ mb: 1.5 }}>
@@ -110,7 +110,7 @@ export default function Footer() {
       </Container>
 
       <Divider sx={{ borderColor: 'rgba(255,255,255,.14)' }} />
-      <Container maxWidth="lg" sx={{ py: 2, display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', justifyContent: 'space-between' }}>
+      <Container maxWidth="lg" sx={{ ...wide, py: 2, display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', justifyContent: 'space-between' }}>
         <Typography variant="body2">© {new Date().getFullYear()} {settings.store_name}. All rights reserved.</Typography>
         <PaymentMethods />
       </Container>

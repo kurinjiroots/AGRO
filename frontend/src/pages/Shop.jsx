@@ -29,6 +29,10 @@ import { displayFont, ease, panel } from '../theme.js';
 import { categoryPath, discountOf } from '../utils/format.js';
 import { shopCopy } from '../site.js';
 import { brand } from '../brand.js';
+import { sunny } from '../components/sunny.jsx';
+
+// The Agro shop's wider page fits four cards a row on a big screen
+const WIDE_COLUMNS = sunny ? 4 : 3;
 
 // Kurinji Roots' boutique look (brand.js): the filters sit beside the products with a hairline
 // between them, and the heading is large and open, with no boxes round either
@@ -275,7 +279,7 @@ export default function Shop() {
         <Stack sx={{ minHeight: { xs: 260, md: 380 } }}>
           {error && <ErrorAlert>{error.message}</ErrorAlert>}
           {/* Placeholders only on the very first load; after that the old list stays until the new one is ready */}
-          {!list && !error && <ProductGridSkeleton count={6} columns={3} />}
+          {!list && !error && <ProductGridSkeleton count={6} columns={3} wideColumns={WIDE_COLUMNS} />}
           {list && (
             <Box key={shown.id} aria-busy={switching}
               sx={{ animation: `settle .45s ${ease}`, transition: 'opacity .2s, filter .2s', opacity: switching ? 0.45 : 1, filter: switching ? 'saturate(.6)' : 'none', pointerEvents: switching ? 'none' : 'auto' }}>
@@ -286,7 +290,7 @@ export default function Shop() {
                   <Button variant="contained" onClick={clear} sx={{ mt: -4 }}>Clear filters</Button>
                 </Stack>
               )}
-              {visible.length > 0 && <ProductGrid products={visible} reveal={false} columns={3} />}
+              {visible.length > 0 && <ProductGrid products={visible} reveal={false} columns={3} wideColumns={WIDE_COLUMNS} />}
             </Box>
           )}
         </Stack>

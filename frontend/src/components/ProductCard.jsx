@@ -148,19 +148,19 @@ export const fromPrice = (product) => {
 // The grid's skeleton follows the old boutique look only if a shop still uses it
 const boutique = brand.style === 'boutique';
 
-// `columns` is how many cards go in a row on a computer
-const gridSx = (columns = 4) => ({
-  display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', md: `repeat(${columns}, minmax(0, 1fr))` },
+// `columns` is how many cards go in a row on a computer, `wideColumns` on a big screen
+const gridSx = (columns = 4, wideColumns = columns) => ({
+  display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', md: `repeat(${columns}, minmax(0, 1fr))`, lg: `repeat(${wideColumns}, minmax(0, 1fr))` },
   columnGap: { xs: 1.5, sm: 2.5, md: 3 }, rowGap: { xs: 3, sm: 4.5 },
 });
 
 // `reveal` fades each card in as it scrolls into view, cards in a row one after another.
 // Turn it off where the whole grid is animated instead (the shop's category switch).
 // `moveToCart` is for the wishlist page.
-export function ProductGrid({ products, reveal = true, moveToCart = false, columns = 4 }) {
+export function ProductGrid({ products, reveal = true, moveToCart = false, columns = 4, wideColumns }) {
   const Item = ProductCard;
   return (
-    <Box sx={gridSx(columns)}>
+    <Box sx={gridSx(columns, wideColumns)}>
       {products.map((p, i) => (reveal
         ? <Reveal key={p.id} delay={(i % 4) * 70}><Item product={p} moveToCart={moveToCart} /></Reveal>
         : <Item key={p.id} product={p} moveToCart={moveToCart} />))}
@@ -170,10 +170,10 @@ export function ProductGrid({ products, reveal = true, moveToCart = false, colum
 
 
 // Grey placeholders in the shape of the grid while products load
-export function ProductGridSkeleton({ count = 4, columns = 4 }) {
+export function ProductGridSkeleton({ count = 4, columns = 4, wideColumns }) {
   if (boutique) {
     return (
-      <Box sx={gridSx(columns)} role="status" aria-label="Loading products">
+      <Box sx={gridSx(columns, wideColumns)} role="status" aria-label="Loading products">
         {Array.from({ length: count }, (_, i) => (
           <Box key={i}>
             <Skeleton variant="rounded" animation="wave" sx={{ aspectRatio: '4 / 5', height: 'auto', borderRadius: 4 }} />
@@ -186,7 +186,7 @@ export function ProductGridSkeleton({ count = 4, columns = 4 }) {
     );
   }
   return (
-    <Box sx={gridSx(columns)} role="status" aria-label="Loading products">
+    <Box sx={gridSx(columns, wideColumns)} role="status" aria-label="Loading products">
       {Array.from({ length: count }, (_, i) => (
         <Card key={i} sx={{ borderRadius: sunny ? '24px' : 4 }}>
           <Skeleton variant="rectangular" animation="wave" sx={{ aspectRatio: sunny ? '1 / 1' : '4 / 3', height: 'auto' }} />

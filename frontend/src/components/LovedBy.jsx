@@ -13,6 +13,7 @@ import { ProductImage } from './ProductCard.jsx';
 import { SectionHeading } from './boutique/parts.jsx';
 import { Reveal } from './motion.jsx';
 import { brand } from '../brand.js';
+import { sunny } from './sunny.jsx';
 
 // "Loved by our customers": the shop's latest reviews, every one from a buyer. Shown only when
 // there are some, so the home page never shows made-up praise.
@@ -25,7 +26,7 @@ export default function LovedBy() {
   }, []);
   if (!reviews.length) return null;
   return (
-    <Container component="section" maxWidth="lg" data-loved-by>
+    <Container component="section" maxWidth={sunny ? false : 'lg'} disableGutters={sunny} data-loved-by>
       <Reveal><SectionHeading eyebrow="Reviews" title="Loved by our customers" text="From customers who bought from us" /></Reveal>
       <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: `repeat(${Math.min(3, reviews.length)}, 1fr)` } }}>
         {reviews.slice(0, 6).map((r, i) => (

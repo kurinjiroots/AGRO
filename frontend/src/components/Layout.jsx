@@ -43,7 +43,7 @@ import { listProducts } from '../services/productService.js';
 import { Enter } from './motion.jsx';
 import Footer from './Footer.jsx';
 import { brand } from '../brand.js';
-import { sunny } from './sunny.jsx';
+import { sunny, wide } from './sunny.jsx';
 
 // The search box of the header. As the shopper types, the server suggests a few products (open one
 // with a tap); Enter or the button shows every product found. In the Agro shop's sunny look it is a
@@ -206,7 +206,7 @@ export default function Layout() {
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', overflowX: 'clip' }}>
       {/* A thin strip above the header: the delivery offer, and how to reach the store */}
       <Box data-top-strip sx={{ color: 'rgba(255,255,255,.9)', fontSize: '.82rem', background: brand.topStrip, ...(sunny && { color: '#fff', fontWeight: 700, fontSize: '.88rem' }) }}>
-        <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'center', justifyContent: sunny ? 'center' : { xs: 'center', md: 'space-between' }, gap: 2, minHeight: 36 }}>
+        <Container maxWidth="lg" sx={{ ...wide, display: 'flex', alignItems: 'center', justifyContent: sunny ? 'center' : { xs: 'center', md: 'space-between' }, gap: 2, minHeight: 36 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center', '& svg': { fontSize: 18, color: sunny ? '#fff' : 'secondary.light' } }}>
             <LocalShippingOutlinedIcon />
             <span>{settings.free_shipping_over > 0 ? `Free delivery on orders over ${money(settings.free_shipping_over)}` : 'Delivered to your door'}</span>
@@ -228,7 +228,7 @@ export default function Layout() {
           backdropFilter: scrolled ? 'saturate(160%) blur(12px)' : 'none',
           boxShadow: scrolled ? `0 8px 28px rgba(${brand.rgb.shadow},.12)` : 'none',
         }}>
-        <Container maxWidth="lg">
+        <Container maxWidth="lg" sx={wide}>
           {sunny ? (
             // The Agro shop: the logo, the pill search and its icons in soft mint circles
             <Toolbar disableGutters data-header="sunny" sx={{ gap: { xs: 1, md: 4 }, minHeight: { xs: 66, md: 92 } }}>
@@ -238,7 +238,7 @@ export default function Layout() {
               <Link component={RouterLink} to="/" underline="none" aria-label={`${settings.store_name}, home`} sx={{ minWidth: 0, flexShrink: 1 }}>
                 <Logo height={{ xs: 36, sm: 42, md: 50 }} />
               </Link>
-              <SearchBox sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, maxWidth: 620, mx: 'auto' }} />
+              <SearchBox sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, maxWidth: { md: 620, lg: 720 }, mx: 'auto' }} />
               <Box sx={{ flex: 1, display: { md: 'none' } }} />
               <Stack direction="row" spacing={{ xs: 0.75, md: 1.25 }} sx={{ alignItems: 'center', flexShrink: 0 }}>
                 <AccountMenu round />
@@ -279,7 +279,7 @@ export default function Layout() {
 
         <Box component="nav" aria-label="Categories" onMouseLeave={hideFlyout} onKeyDown={(event) => { if (event.key === 'Escape') setFlyout(null); }}
           sx={{ bgcolor: brand.nav.bg, borderTop: sunny ? 0 : `1px solid ${brand.nav.border}`, display: { xs: 'none', md: 'block' }, position: 'relative' }}>
-          <Container maxWidth="lg">
+          <Container maxWidth="lg" sx={wide}>
             <Stack direction="row" sx={sunny ? { overflowX: 'auto', gap: 1.25, pt: 0.25, pb: 2.25 } : { overflowX: 'auto', mx: -1.5, justifyContent: { md: 'center' } }}>
               {navLinks.map((link) => {
                 const hasMenu = !!(link.columns && link.columns.length);
@@ -320,7 +320,7 @@ export default function Layout() {
                   visibility: open ? 'visible' : 'hidden', opacity: open ? 1 : 0, transform: open ? 'none' : 'translateY(-8px)', pointerEvents: open ? 'auto' : 'none',
                   transition: `opacity .2s, transform .25s ${ease}, visibility .2s`,
                 }}>
-                <Container maxWidth="lg" sx={{ py: 3, display: 'grid', columnGap: 4, rowGap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', alignItems: 'start' }}>
+                <Container maxWidth="lg" sx={{ ...wide, py: 3, display: 'grid', columnGap: 4, rowGap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', alignItems: 'start' }}>
                   {link.columns.map((column) => (
                     <Box key={column.key} data-flyout-column={column.title} sx={{ minWidth: 0 }}>
                       <Link component={RouterLink} to={column.to} tabIndex={open ? 0 : -1} underline="hover"
@@ -367,7 +367,7 @@ export default function Layout() {
         </List>
       </Drawer>
 
-      <Container component="main" maxWidth="lg" sx={{ flex: 1, py: { xs: 2.5, md: 4 } }}>
+      <Container component="main" maxWidth="lg" sx={{ ...wide, flex: 1, py: { xs: 2.5, md: 4 } }}>
         <Enter id={location.pathname}><Outlet /></Enter>
       </Container>
 
