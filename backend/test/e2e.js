@@ -1410,6 +1410,38 @@ async function run() {
   const sizedData = (r.json.tags || []).filter(([name]) => name === 'script').map(([, , t]) => JSON.parse(t)).find((d) => d['@type'] === 'Product');
   check('Google gets the stars and the price range of the sizes', !!sizedData && sizedData.aggregateRating.ratingValue === 5 && sizedData.offers['@type'] === 'AggregateOffer'
     && sizedData.offers.lowPrice === '60.00' && sizedData.offers.highPrice === '110.00');
+  r = await call('hills', 'GET', `/api/meta?path=${encodeURIComponent(`/product/${sized.slug}?size=${large.id}`)}`);
+  const largeData = (r.json.tags || []).filter(([name]) => name === 'script').map(([, , t]) => JSON.parse(t)).find((d) => d['@type'] === 'Product');
+  check('a link to one pack size (?size=) gives Google that size’s price, with the product’s own address',
+    !!largeData && largeData.offers['@type'] === 'Offer' && largeData.offers.price === '110.00' && !(r.json.tags || []).some(([, a]) => a && a.rel === 'canonical' && String(a.href).includes('size=')));
+
+  // ---- The product feed (Google Shopping, Facebook, Instagram, Bing) ----
+  r = await call('hills', 'GET', '/product-feed.xml');
+  check('a product without a photo is left out of the product feed', r.status === 200 && /<rss version="2.0" xmlns:g="http:\/\/base.google.com\/ns\/1.0">/.test(r.text)
+    && !r.text.includes(`/product/${sized.slug}`), r.status);
+  await inDb(async () => { await require('../src/config/db').col('products').updateOne({ id: sized.id }, { $set: { image: 'e2e-pepper.webp', images: ['e2e-pepper.webp', 'e2e-pepper-2.webp'] } }); });
+  r = await call('hills', 'GET', '/product-feed.xml');
+  const feedItems = r.text.split('<item>').slice(1);
+  const feedItem = (link) => feedItems.find((item) => item.includes(`<g:link>${link}</g:link>`)) || '';
+  const smallItem = feedItem(`${URLS.hills}/product/${sized.slug}?size=${small.id}`);
+  const largeItem = feedItem(`${URLS.hills}/product/${sized.slug}?size=${large.id}`);
+  check('the product feed has each pack size as an item of its own, grouped, linking to its page with that size chosen',
+    smallItem.includes('<g:id>KR-PEP-50</g:id>') && largeItem.includes('<g:id>KR-PEP-100</g:id>') && smallItem.includes('<g:title>Hill Pepper in Sizes – 50 g</g:title>')
+    && smallItem.includes(`<g:item_group_id>P${sized.id}</g:item_group_id>`) && largeItem.includes(`<g:item_group_id>P${sized.id}</g:item_group_id>`)
+    && largeItem.includes('<g:size>100 g</g:size>'), smallItem || r.text.slice(0, 400));
+  check('…each with its price, and below the MRP the MRP with the price as the sale price',
+    smallItem.includes('<g:price>70.00 INR</g:price>') && smallItem.includes('<g:sale_price>60.00 INR</g:sale_price>')
+    && largeItem.includes('<g:price>110.00 INR</g:price>') && !largeItem.includes('<g:sale_price>'), smallItem);
+  check('…its photos, stock, condition, brand and category',
+    smallItem.includes(`<g:image_link>${URLS.hills}/uploads/e2e-pepper.webp</g:image_link>`) && smallItem.includes(`<g:additional_image_link>${URLS.hills}/uploads/e2e-pepper-2.webp</g:additional_image_link>`)
+    && smallItem.includes('<g:availability>in_stock</g:availability>') && smallItem.includes('<g:condition>new</g:condition>') && smallItem.includes('<g:brand>')
+    && /<g:product_type>Hill Honey[^<]*<\/g:product_type>/.test(smallItem), smallItem);
+  check('…and a real barcode as its GTIN, or says it has none',
+    feedItems.every((item) => /<g:gtin>\d{8,14}<\/g:gtin>/.test(item) !== item.includes('<g:identifier_exists>no</g:identifier_exists>'))
+    && !feedItems.some((item) => /<g:gtin>2\d{12}<\/g:gtin>/.test(item)));
+  check('the product feed is only the shop\'s own products', !agroList.some((p) => r.text.includes(`/product/${p.slug}<`) || r.text.includes(`/product/${p.slug}?`)));
+  check('only the shops have a product feed', (await call('admin', 'GET', '/product-feed.xml')).status === 404);
+  await inDb(async () => { await require('../src/config/db').col('products').updateOne({ id: sized.id }, { $set: { image: null, images: [] } }); });
   r = await call('hills', 'GET', '/api/reviews');
   check('the shop\'s latest reviews come with their product, for the home page', r.json.length === 1 && r.json[0].product.slug === sized.slug && r.json[0].customer_id === undefined, JSON.stringify(r.json).slice(0, 120));
   check('another shop does not show them', (await call('agro', 'GET', '/api/reviews')).json.length === 0);

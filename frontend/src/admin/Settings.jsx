@@ -482,6 +482,27 @@ function StoreSettingsForm({ initial, section }) {
           <Typography variant="body2" sx={{ mt: 1.5 }} data-search-files>
             What Google reads: <Link href={`${shopUrl}/sitemap.xml`} target="_blank" rel="noopener">sitemap.xml</Link> (the home page, every category and every product on sale, with photos) and <Link href={`${shopUrl}/robots.txt`} target="_blank" rel="noopener">robots.txt</Link>.
           </Typography>
+
+          <Typography variant="h2" sx={{ mt: 4, mb: 0.5 }}>Show the products in Google Shopping, Facebook and Instagram</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+            The shop’s product feed lists every product on sale with its photo, price, offer and stock, and stays up to date by itself (within an hour of a change).
+            Each platform reads it once a day. Products need a photo to be listed.
+          </Typography>
+          <Typography variant="body2" sx={{ mb: 1.5 }} data-product-feed>
+            Product feed: <Link href={`${shopUrl}/product-feed.xml`} target="_blank" rel="noopener"><b>{shopUrl}/product-feed.xml</b></Link>
+          </Typography>
+          <Box component="ol" data-feed-steps sx={{ pl: 2.5, my: 0, '& li': { mb: 1 } }}>
+            <Typography component="li" variant="body2">
+              <b>Google Shopping</b> (free listings): open <Link href="https://merchants.google.com" target="_blank" rel="noopener">Google Merchant Center</Link>, add the business and <b>{shopUrl}</b>,
+              set delivery and returns, then under <b>Products › Add products › Add from a file › Enter a link to your file</b> give the product feed’s address, daily.
+            </Typography>
+            <Typography component="li" variant="body2">
+              <b>Facebook, Instagram and WhatsApp</b>: in <Link href="https://business.facebook.com/commerce" target="_blank" rel="noopener">Meta Commerce Manager</Link>, make a catalogue, then <b>Data sources › Add items › Data feed › Scheduled feed</b> with the same address.
+            </Typography>
+            <Typography component="li" variant="body2">
+              <b>Bing</b>: in <Link href="https://ads.microsoft.com" target="_blank" rel="noopener">Microsoft Merchant Center</Link>, add a store and a scheduled file feed with the same address.
+            </Typography>
+          </Box>
         </>
       )}
       {section === 'tax' && (
