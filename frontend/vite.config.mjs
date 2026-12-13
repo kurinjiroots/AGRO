@@ -32,9 +32,9 @@ const SHOP_PAGE = {
   agro: { title: 'Kurinji Roots Agro', colour: '#1f9d55', track: '#d8f0e1', bg: '#ffffff', text: '#64746a', mark: AGRO_ART.mark },
   hills: { title: 'Kurinji Roots', colour: '#5b3d8f', track: '#e6dcf2', bg: '#f8f4ec', text: '#6b6275', mark: HILLS_ART.mark },
 };
-// The panels keep their own colour: the Agro shop's leaf green is its shop's alone (src/brand.js)
-const PANEL_COLOUR = { agro: { colour: '#0f766e', track: '#d3ebe7' }, hills: {} };
-const panelPage = (name) => ({ ...SHOP_PAGE[HOME], ...PANEL_COLOUR[HOME], title: `${name} · ${SHOP_PAGE[HOME].title}`, bg: '#f3f5f9', text: '#64748b' });
+// The panels wear the shop's colour on their own warm paper (src/brand.js PANELS)
+const PANEL_PAPER = { agro: { bg: '#f4f5f1', text: '#667068' }, hills: { bg: '#f6f3ee', text: '#6f6779' } };
+const panelPage = (name) => ({ ...SHOP_PAGE[HOME], ...PANEL_PAPER[HOME], title: `${name} · ${SHOP_PAGE[HOME].title}` });
 const PAGE = { ...SHOP_PAGE, admin: panelPage('Admin'), seller: panelPage('Seller panel') };
 // The shop whose icons and logo a site uses: each shop its own, the panels this project's shop's
 const shopOf = (site) => (site === 'agro' || site === 'hills' ? site : HOME);

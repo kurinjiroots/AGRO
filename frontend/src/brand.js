@@ -2,87 +2,15 @@
 // shop's components take every brand colour from here, so changing a value restyles the shop.
 //
 //   Agro (shop)    leaf green and sun orange on white with mint, cream and sky panels, rounded type, pills
-//   Agro (panels)  fresh teal and lime on a cool white, a rounded sans-serif, a leaf
 //   Kurinji Roots  the violet of the Kurinji flower that blooms on the hills, with honey gold,
 //                  on warm cream; a soft serif for headings, pill-shaped buttons, hills
 //
-// The seller panel uses this project's shop's panel colours; the admin panel those of the shop it is working on.
+// The panels (PANELS below) take a shop's colours: the seller panel this project's shop's, the
+// admin panel those of the shop it is working on.
 import { currentStore, HOME, SITE } from './site.js';
 
 const BRANDS = {
-  agro: {
-    primary: { main: '#0f766e', dark: '#134e4a', light: '#14b8a6', mid: '#0d9488', contrastText: '#fff' },
-    secondary: { main: '#84cc16', dark: '#4d7c0f', light: '#a3e635', contrastText: '#1a2e05' },
-    // The darkest shades, for the banner and the strip at the very top
-    deep: '#0b3b38',
-    deepest: '#042f2e',
-    bg: '#f7faf9',
-    paper: '#fff',
-    ink: '#12292b',
-    muted: '#566a69',
-    line: '#dce7e5',
-    // Pale tints of the main colour, for chips, selected rows and icon wells
-    tint: '#dff3f0',
-    tintSoft: '#effaf8',
-    tintMid: '#e6f6f3',
-    tintBubble: '#e8f3f1',
-    tintCard: '#f3faf9',
-    tintLine: '#d9ebe8',
-    lineStrong: '#d6e3e1',
-    lineSoft: '#e3e8e7',
-    canvas: '#eef2f1',
-    track: '#d3ebe7',
-    photoBg: '#eef1ec',
-    selection: '#b6e6df',
-    // "r,g,b" of colours used see-through: rgba(${brand.rgb.primary},.3)
-    rgb: {
-      primary: '15,118,110', primaryLight: '20,184,166', primaryDark: '19,78,74', secondary: '132,204,22',
-      shadow: '10,40,40', menuShadow: '12,60,56', overlay: '8,32,19', ink: '8,30,30', glow: '226,173,79',
-    },
-    fonts: {
-      display: '"Plus Jakarta Sans Variable", Roboto, system-ui, sans-serif',
-      body: 'Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
-      button: '"Plus Jakarta Sans Variable", Roboto, system-ui, sans-serif',
-      headingWeight: 800,
-      headingSpacing: '-.02em',
-    },
-    buttonRadius: 10, // px; 999 makes pills
-    markRadius: 2.5, // the logo mark's corner (theme spacing units); '50%' is round
-    mark: 'leaf',
-    // The logo (brand/kurinji-roots-agro): the KR monogram with a sprig, the name and the line beneath
-    logo: { name: 'Kurinji Roots', tag: 'Agro · Farm supplies' },
-    // 'app': cards, gradients and a dark menu bar. 'boutique': Kurinji Roots' own layout (see components/boutique)
-    // 'modern': the clean premium layout (Layout.jsx, pages/Home.jsx). 'sunny': the Agro shop's
-    // sunny and friendly one (pill menu, rounded panels, pages/HomeSunny.jsx)
-    style: 'modern',
-    topStrip: '#0b3b38',
-    nav: { bg: '#fff', text: '#24393a', active: '#0f766e', hoverBg: 'rgba(15,118,110,.05)', openBg: 'rgba(15,118,110,.06)', underline: '#0f766e', border: '#e6eeec' },
-    footer: '#134e4a',
-    banner: 'linear-gradient(120deg, #0b3b38, #0f766e, #14b8a6, #0f766e)',
-    loaderBar: 'linear-gradient(90deg, #a3e635 0%, #84cc16 45%, #14b8a6 100%)',
-    loaderGlow: '0 0 10px rgba(132,204,22,.7), 0 0 4px rgba(20,184,166,.6)',
-    // Category tiles on the home page: [background, lighter background, accent]
-    categoryTones: [
-      ['#dcf4f0', '#f3fbfa', '#0d9488'],
-      ['#eef9d3', '#fafdf0', '#65a30d'],
-      ['#fde5e1', '#fff7f5', '#cf5a45'],
-      ['#dff0fb', '#f5fbff', '#2b84c4'],
-      ['#ebe6fa', '#f9f7ff', '#6f58c9'],
-      ['#fbe6ef', '#fff6fa', '#c2507f'],
-    ],
-    // A product without a photo shows its first letter on one of these
-    photoTones: [
-      { bgcolor: '#dcefd9', color: '#4f9a5d' },
-      { bgcolor: '#f3ead2', color: '#b89a45' },
-      { bgcolor: '#d9ece8', color: '#4a9488' },
-      { bgcolor: '#ece4d8', color: '#a07f56' },
-      { bgcolor: '#e3eccf', color: '#7c9a3c' },
-    ],
-    // The four promises under the home banner
-    benefitTones: ['#0d9488', '#65a30d', '#2b84c4', '#6f58c9'],
-  },
-
-  // The Agro shop's own look (kurinjiagro.com; its admin and seller panels keep the teal above):
+  // The Agro shop's own look (kurinjiagro.com; its admin and seller panels take its colours too):
   // sunny and friendly, for farmers and home gardeners alike. Fresh leaf green with sun orange
   // for what to press (add to cart, offers), as in its KA logo, on white with soft mint, cream
   // and sky panels; rounded type (Poppins headings, Nunito to read), pill buttons, large soft
@@ -133,6 +61,8 @@ const BRANDS = {
     mark: 'leaf',
     // The logo (brand/kurinji-roots-agro): the KA monogram in a hexagon, the name and the line beneath
     logo: { name: 'Kurinji Agro', tag: 'Seeds · Tools · Chemicals' },
+    // 'sunny': this layout (pill menu, rounded panels, pages/HomeSunny.jsx). 'modern': the clean
+    // premium layout (Layout.jsx, pages/Home.jsx). 'boutique': Kurinji Roots' own (components/boutique)
     style: 'sunny',
     topStrip: '#1f9d55',
     nav: { bg: '#fff', text: '#1d2b22', active: '#fff', hoverBg: '#e9f9ef', openBg: '#e9f9ef', underline: '#1f9d55', border: '#e3ebe6' },
@@ -222,17 +152,47 @@ const BRANDS = {
   },
 };
 
+// The admin and seller panels' look ("Deep brand", chosen on 13 Dec 2026): the shop's own deep
+// colour down the side menu, warm paper behind white cards, Inter to read with figures that line
+// up, and the shop's display face for page titles and the big figures. `side*` are the side
+// menu's; `accent` marks the page you are on and the counts; `thead` is the top row of a table;
+// `well` the pale tile behind a small icon; `up` and `upBg` a figure that went up.
+const PANELS = {
+  agro: {
+    side: 'linear-gradient(180deg, #0e2c1d 0%, #07180f 100%)', sideTop: '#0e2c1d', accent: '#f08a24', accentInk: '#24170a',
+    canvas: '#f4f5f1', line: '#e3e6df', rowLine: '#eef0eb', ink: '#132019', muted: '#667068', thead: '#f8f9f6', well: '#edf3ee',
+    up: '#137a3f', upBg: '#e6f4ea', grid: '#edefe9', shadowRgb: '30,25,10',
+  },
+  hills: {
+    side: 'linear-gradient(180deg, #24193c 0%, #130d21 100%)', sideTop: '#24193c', accent: '#d9a441', accentInk: '#24170a',
+    canvas: '#f6f3ee', line: '#e7e0d5', rowLine: '#f0ebe3', ink: '#1e1828', muted: '#6f6779', thead: '#faf7f2', well: '#f1ecf6',
+    up: '#6a4d12', upBg: '#f6ecd6', grid: '#efe9e0', shadowRgb: '30,25,10',
+  },
+};
+const PANEL_TYPE = {
+  display: '"Plus Jakarta Sans Variable", "Inter Variable", system-ui, sans-serif',
+  body: '"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+  button: '"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
+  headingWeight: 600,
+  headingSpacing: '-.02em',
+};
+
 function pick() {
   if (SITE === 'hills') return BRANDS.hills;
   if (SITE === 'agro') return BRANDS.sunny;
   // The admin panel wears the colours of the shop it is working on, so it is plain which one
   // that is (and banner previews look as they will in the shop). The seller panel wears this
-  // project's shop's (HOME). Both keep their own type and shapes.
-  if ((SITE === 'seller' && HOME === 'hills') || (SITE === 'admin' && currentStore() === 'hills')) {
-    const { fonts, buttonRadius, markRadius, style } = BRANDS.agro;
-    return { ...BRANDS.hills, fonts, buttonRadius, markRadius, style };
-  }
-  return BRANDS.agro;
+  // project's shop's (HOME). Both take the shop's colours and its display face, in the panels'
+  // own type and shapes.
+  const shop = (SITE === 'seller' ? HOME : currentStore()) === 'hills' ? 'hills' : 'agro';
+  const colours = shop === 'hills' ? BRANDS.hills : BRANDS.sunny;
+  const display = shop === 'hills' ? BRANDS.hills.fonts.display : PANEL_TYPE.display;
+  return {
+    ...colours, fonts: { ...PANEL_TYPE, display }, buttonRadius: 9, markRadius: 2.5, style: 'modern',
+    // Inside the panels the line and the canvas are the panel's own
+    bg: PANELS[shop].canvas, line: PANELS[shop].line, ink: PANELS[shop].ink, muted: PANELS[shop].muted,
+    panel: PANELS[shop],
+  };
 }
 
 export const brand = pick();

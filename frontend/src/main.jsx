@@ -17,6 +17,8 @@ import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/600.css';
 import '@fontsource/poppins/700.css';
 import '@fontsource-variable/nunito';
+// The admin and seller panels' type (brand.js), with figures that line up in columns
+import '@fontsource-variable/inter';
 import { reduxStore } from './app/store.js';
 import { theme } from './theme.js';
 import App from './App.jsx';
