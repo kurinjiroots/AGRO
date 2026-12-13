@@ -365,8 +365,7 @@ done_ "HTTPS for the five addresses ($CERT_DIR, renewed by certbot by itself)"
 step "Done"
 echo "   Now run the Agro shop's deploy: GitHub › the agrokurinji repository › Actions › Test and deploy › Run workflow."
 echo "   Its first start fills the Agro shop's database from the shared one. Then run Kurinji Roots' deploy"
-echo "   the same way, which moves Kurinji Roots onto its own database and sends agro.kurinjiroots.com"
-echo "   on to kurinjiagro.com."
+echo "   the same way, which moves Kurinji Roots onto its own database."
 if ! systemctl is-enabled "pm2-$APP_USER" >/dev/null 2>&1; then
   echo
   echo "   Note: PM2 is not set to start the apps when the server restarts. To make it, run once:"

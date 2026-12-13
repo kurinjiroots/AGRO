@@ -8,9 +8,9 @@
 | API    | api.kurinjiagro.com     | Its backend on its own (payment webhooks)    | `backend/`                |
 
 The Agro shop is a business and a project of its own since 10 Dec 2026. Until then it was part
-of the Kurinji Roots project, at agro.kurinjiroots.com; that address now sends visitors on to
-kurinjiagro.com, the same page (Kurinji Roots' app does it). Kurinji Roots (kurinjiroots.com) is
-the other project, on the same server, with its own repository, app and database.
+of the Kurinji Roots project, at agro.kurinjiroots.com, an address no longer used (taken out on
+13 Dec 2026). Kurinji Roots (kurinjiroots.com) is the other project, on the same server, with its
+own repository, app and database.
 
 All four sites run from **one Node app** (`backend/`) on the BigRock VPS (64.247.186.38), in
 `/var/www/agrokurinji/app` on port 3100, run by **PM2** as the `deploy` user under the name
@@ -144,9 +144,9 @@ https://seller.kurinjiagro.com answer.
 ### 5. Then Kurinji Roots
 
 Run **Kurinji Roots' deploy** the same way (its repository › Actions › Run workflow). Seeing
-kurinjiagro.com answer, it moves Kurinji Roots onto its own database and from then on sends
-agro.kurinjiroots.com to kurinjiagro.com. Do it right after step 4: anything changed in the Agro
-shop at its old address between the two (in the old admin panel) is not carried over.
+kurinjiagro.com answer, it moves Kurinji Roots onto its own database. Do it right after step 4:
+anything changed in the Agro shop at its old address between the two (in the old admin panel) is
+not carried over.
 
 ### 6. After it is live
 
