@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router';
 import AppBar from '@mui/material/AppBar';
@@ -132,6 +132,20 @@ const pillSx = (active, open) => ({
   color: active ? '#fff' : open ? 'primary.dark' : 'text.primary', bgcolor: active ? 'primary.main' : open ? brand.mint : brand.field, '& .MuiButton-endIcon': { ml: 0.25 },
   '&:hover': { bgcolor: active ? 'primary.dark' : brand.mint, color: active ? '#fff' : 'primary.dark', transform: 'none' },
 });
+// A link of the menu bar: a pill in the Agro shop, an underlined word in Kurinji Roots
+const barLinkSx = (active, open) => (sunny ? pillSx(active, open) : {
+  color: active || open ? brand.nav.active : brand.nav.text, px: 1.75, py: 1.5, borderRadius: 0, whiteSpace: 'nowrap', flexShrink: 0, position: 'relative',
+  fontSize: '.88rem', fontWeight: 600, letterSpacing: '.02em',
+  bgcolor: open ? brand.nav.openBg : 'transparent', '& .MuiButton-endIcon': { ml: 0.25 },
+  // Underline that grows from the middle on hover and stays for the open page
+  '&::after': {
+    content: '""', position: 'absolute', left: 14, right: 14, bottom: 0, height: 2, borderRadius: 2, bgcolor: brand.nav.underline,
+    transform: active || open ? 'scaleX(1)' : 'scaleX(0)', transition: `transform .3s ${ease}`,
+  },
+  '&:hover': { color: brand.nav.active, bgcolor: brand.nav.hoverBg, transform: 'none' },
+  '&:hover::after': { transform: 'scaleX(1)' },
+});
+const BAR_GAP = sunny ? 1.25 : 0;
 
 export default function Layout() {
   const settings = useSelector((state) => state.store.settings);
@@ -189,7 +203,8 @@ export default function Layout() {
     .map((c) => ({
       key: c.id, title: c.name, to: categoryLink(c),
       items: brands.filter((brand) => brand.category_id === c.id).slice(0, 14)
-        .map((brand) => ({ key: brand.name, label: brand.name, to: `/shop?brand=${encodeURIComponent(brand.name)}&category=${c.slug}`, active: openBrand === brand.name && openPath[0] === c })),
+        // (a stray ": " typed before a name is not shown)
+        .map((brand) => ({ key: brand.name, label: brand.name.replace(/^[\s:;,.|-]+/, ''), to: `/shop?brand=${encodeURIComponent(brand.name)}&category=${c.slug}`, active: openBrand === brand.name && openPath[0] === c })),
     }))
     .filter((column) => column.items.length);
 
@@ -199,6 +214,45 @@ export default function Layout() {
     ...(brandColumns.length ? [{ key: 'brands', to: '/shop', label: 'Brands', active: !!openBrand, columns: brandColumns }] : []),
     ...categories.map((c) => ({ key: c.id, to: categoryLink(c), label: c.name, active: openPath[0] === c && !openBrand, columns: categoryColumns(c), tree: c.children })),
     { key: 'story', to: '/about', label: 'Our story', active: location.pathname === '/about' },
+  ];
+
+  // The menu bar shows the links that fit on one line and puts the rest under "More", so it never
+  // scrolls sideways. A hidden copy of the bar (navRuler) measures every link and the "More" one.
+  const navRow = useRef(null);
+  const navRuler = useRef(null);
+  const [fitting, setFitting] = useState(Infinity);
+  const navLabels = navLinks.map((link) => link.label).join('|');
+  useLayoutEffect(() => {
+    const row = navRow.current;
+    const ruler = navRuler.current;
+    if (!row || !ruler || typeof ResizeObserver === 'undefined') return undefined;
+    const fit = () => {
+      if (!row.clientWidth) return; // the bar is hidden on phones
+      const widths = [...ruler.children].map((child) => child.getBoundingClientRect().width);
+      const more = widths.pop();
+      const gap = parseFloat(getComputedStyle(ruler).columnGap) || 0;
+      const room = row.clientWidth - 1;
+      const across = (n) => widths.slice(0, n).reduce((sum, width) => sum + width, 0) + gap * Math.max(0, n - 1);
+      let n = widths.length;
+      if (across(n) > room) {
+        n -= 1;
+        while (n > 1 && across(n) + gap + more > room) n -= 1;
+      }
+      setFitting(n >= widths.length ? Infinity : n);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(row);
+    watch.observe(ruler); // the fonts arriving change the links' widths
+    return () => watch.disconnect();
+  }, [navLabels]);
+  const overflow = navLinks.slice(fitting);
+  const barLinks = !overflow.length ? navLinks : [
+    ...navLinks.slice(0, fitting),
+    {
+      key: 'more', to: '/shop', label: 'More', active: overflow.some((link) => link.active),
+      columns: overflow.map((link) => ({ key: link.key, title: link.label, to: link.to, active: link.active, items: (link.tree || []).map(item) })),
+    },
   ];
 
   return (
@@ -280,8 +334,16 @@ export default function Layout() {
         <Box component="nav" aria-label="Categories" onMouseLeave={hideFlyout} onKeyDown={(event) => { if (event.key === 'Escape') setFlyout(null); }}
           sx={{ bgcolor: brand.nav.bg, borderTop: sunny ? 0 : `1px solid ${brand.nav.border}`, display: { xs: 'none', md: 'block' }, position: 'relative' }}>
           <Container maxWidth="lg" sx={wide}>
-            <Stack direction="row" sx={sunny ? { overflowX: 'auto', gap: 1.25, pt: 0.25, pb: 2.25 } : { overflowX: 'auto', mx: -1.5, justifyContent: { md: 'center' } }}>
-              {navLinks.map((link) => {
+            <Stack ref={navRuler} direction="row" aria-hidden
+              sx={{ position: 'absolute', top: 0, left: 0, width: 'max-content', height: 0, overflow: 'hidden', visibility: 'hidden', pointerEvents: 'none', gap: BAR_GAP }}>
+              {[...navLinks, { key: 'more', label: 'More', columns: [{}] }].map((link) => (
+                <Button key={link.key} component="span" tabIndex={-1} endIcon={link.columns && link.columns.length ? <KeyboardArrowDownIcon /> : undefined} sx={barLinkSx(false, false)}>
+                  {link.label}
+                </Button>
+              ))}
+            </Stack>
+            <Stack ref={navRow} direction="row" sx={sunny ? { overflowX: 'clip', gap: BAR_GAP, pt: 0.25, pb: 2.25 } : { overflowX: 'clip', mx: -1.5, justifyContent: { md: 'center' } }}>
+              {barLinks.map((link) => {
                 const hasMenu = !!(link.columns && link.columns.length);
                 const open = flyout === link.key;
                 return (
@@ -289,18 +351,7 @@ export default function Layout() {
                     aria-haspopup={hasMenu ? 'true' : undefined} aria-expanded={hasMenu ? open : undefined}
                     onMouseEnter={() => (hasMenu ? showFlyout(link.key) : hideFlyout())} onFocus={() => (hasMenu ? showFlyout(link.key) : setFlyout(null))}
                     endIcon={hasMenu ? <KeyboardArrowDownIcon sx={{ transform: open ? 'rotate(180deg)' : 'none', transition: `transform .25s ${ease}` }} /> : undefined}
-                    sx={sunny ? pillSx(link.active, open) : {
-                      color: link.active || open ? brand.nav.active : brand.nav.text, px: 1.75, py: 1.5, borderRadius: 0, whiteSpace: 'nowrap', flexShrink: 0, position: 'relative',
-                      fontSize: '.88rem', fontWeight: 600, letterSpacing: '.02em',
-                      bgcolor: open ? brand.nav.openBg : 'transparent', '& .MuiButton-endIcon': { ml: 0.25 },
-                      // Underline that grows from the middle on hover and stays for the open page
-                      '&::after': {
-                        content: '""', position: 'absolute', left: 14, right: 14, bottom: 0, height: 2, borderRadius: 2, bgcolor: brand.nav.underline,
-                        transform: link.active || open ? 'scaleX(1)' : 'scaleX(0)', transition: `transform .3s ${ease}`,
-                      },
-                      '&:hover': { color: brand.nav.active, bgcolor: brand.nav.hoverBg, transform: 'none' },
-                      '&:hover::after': { transform: 'scaleX(1)' },
-                    }}>
+                    sx={barLinkSx(link.active, open)}>
                     {link.label}
                   </Button>
                 );
@@ -309,7 +360,7 @@ export default function Layout() {
           </Container>
 
           {/* What is inside the entry under the pointer, in columns across the full width */}
-          {navLinks.filter((link) => link.columns && link.columns.length).map((link) => {
+          {barLinks.filter((link) => link.columns && link.columns.length).map((link) => {
             const open = flyout === link.key;
             return (
               <Box key={link.key} data-flyout={link.label} data-open={open} onMouseEnter={() => showFlyout(link.key)}
@@ -320,9 +371,11 @@ export default function Layout() {
                   visibility: open ? 'visible' : 'hidden', opacity: open ? 1 : 0, transform: open ? 'none' : 'translateY(-8px)', pointerEvents: open ? 'auto' : 'none',
                   transition: `opacity .2s, transform .25s ${ease}, visibility .2s`,
                 }}>
-                <Container maxWidth="lg" sx={{ ...wide, py: 3, display: 'grid', columnGap: 4, rowGap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', alignItems: 'start' }}>
+                {/* Newspaper columns: each list goes under the one before it wherever there is room,
+                    so a short list never leaves a gap under it while a long one beside it goes on */}
+                <Container maxWidth="lg" sx={{ ...wide, pt: 3, pb: 2.5, columnWidth: '200px', columnGap: '32px' }}>
                   {link.columns.map((column) => (
-                    <Box key={column.key} data-flyout-column={column.title} sx={{ minWidth: 0 }}>
+                    <Box key={column.key} data-flyout-column={column.title} sx={{ minWidth: 0, breakInside: 'avoid', mb: 3 }}>
                       <Link component={RouterLink} to={column.to} tabIndex={open ? 0 : -1} underline="hover"
                         sx={{ display: 'block', mb: 1, fontFamily: displayFont, fontWeight: 800, fontSize: '.86rem', letterSpacing: '.06em', textTransform: 'uppercase', color: column.active ? 'secondary.dark' : 'primary.main',
                           ...(sunny && { fontWeight: 600, fontSize: '1rem', letterSpacing: 0, textTransform: 'none', color: column.active ? 'secondary.dark' : 'primary.dark' }) }}>
