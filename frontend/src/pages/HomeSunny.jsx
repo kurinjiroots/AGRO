@@ -32,10 +32,10 @@ import { display, Dot, pill, SunnyTitle } from '../components/sunny.jsx';
 import { ease } from '../theme.js';
 import { brand } from '../brand.js';
 import { Hero, pointsOf, shownWhole, useProductPhotos } from './Home.jsx';
+import { photoProps } from '../utils/photos.js';
 
 const AUTOPLAY_MS = 6500;
 const linkProps = (link) => (link.startsWith('/') ? { component: RouterLink, to: link } : { component: 'a', href: link, rel: 'noopener' });
-const photo = (name) => `/uploads/${name}`;
 const fillImg = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' };
 const flat = (categories) => categories.flatMap((c) => [c, ...c.children]);
 // The slugs a product counts under: its category and the ones above it
@@ -158,7 +158,7 @@ function SunnyHero({ banners, settings, photos, spot, seedsLink }) {
             width: { xs: '100%', md: 400, lg: 'min(82%, 530px)' }, maxWidth: { md: 'calc(100% - 40px)' }, aspectRatio: { xs: '6 / 5', md: '50 / 42' },
             borderRadius: BLOB, overflow: 'hidden', bgcolor: brand.track, boxShadow: `0 30px 60px rgba(${brand.rgb.primaryDark},.2)`, animation: `fadeIn .9s ${ease} both` }}>
           {image
-            ? <Box component="img" src={photo(image)} alt="" sx={fillImg} />
+            ? <Box component="img" {...photoProps(image, 'blob', { priority: true })} alt="" sx={fillImg} />
             : <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'primary.main', '& svg': { fontSize: 120 } }}><GrassOutlinedIcon /></Box>}
         </Box>
         <FloatCard sx={{ right: 32, top: 4 }}>
@@ -170,7 +170,7 @@ function SunnyHero({ banners, settings, photos, spot, seedsLink }) {
         </FloatCard>
         {spot && (
           <FloatCard to={`/product/${spot.slug}`} sx={{ left: -36, bottom: 0, maxWidth: 290 }}>
-            <Box component="img" src={photo(spot.image)} alt="" sx={{ width: 56, height: 56, borderRadius: '14px', objectFit: 'cover', flexShrink: 0 }} />
+            <Box component="img" {...photoProps(spot.image, 'thumb')} alt="" sx={{ width: 56, height: 56, borderRadius: '14px', objectFit: 'cover', flexShrink: 0 }} />
             <Box sx={{ minWidth: 0 }}>
               <Typography noWrap sx={{ fontWeight: 800, fontSize: '.95rem', lineHeight: 1.3 }}>{spot.name}</Typography>
               <Typography sx={{ color: 'primary.main', fontWeight: 800 }}>{fromPrice(spot) ? 'From ' : ''}{money(spot.price).replace(/\.00$/, '')}</Typography>
@@ -219,7 +219,7 @@ function Supplies({ categories, photoOf }) {
                 </Box>
                 <Box sx={{ position: 'relative', width: { xs: 112, sm: 140, md: 118, lg: 170 }, aspectRatio: '1', flexShrink: 0, borderRadius: '50%', overflow: 'hidden', border: '8px solid rgba(255,255,255,.8)', bgcolor: '#fff' }}>
                   {image
-                    ? <Box component="img" src={photo(image)} alt="" loading="lazy" className="supply-photo" sx={{ ...fillImg, transition: `transform .7s ${ease}` }} />
+                    ? <Box component="img" {...photoProps(image, 'tile')} alt="" className="supply-photo" sx={{ ...fillImg, transition: `transform .7s ${ease}` }} />
                     : <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: brand.categoryTones[i][2], '& svg': { fontSize: { xs: 46, lg: 64 } } }}><Icon /></Box>}
                 </Box>
               </Box>
