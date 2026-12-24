@@ -10,8 +10,7 @@
     "thumb": "120px"
   },
   "home": {
-    "_": "Which kind the first banner photo of each shop's home page is drawn as: Agro's sits in the blob beside its words (pages/HomeSunny.jsx), Kurinji Roots' fills the width (pages/Home.jsx)",
-    "agro": "blob",
-    "hills": "hero"
+    "_": "Which kind the first banner photo of each shop's home page is drawn as: the Agro shop's sits in the blob beside its words (pages/HomeSunny.jsx); a shop not named here fills the width ('hero')",
+    "agro": "blob"
   }
 }

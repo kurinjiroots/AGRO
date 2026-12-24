@@ -10,7 +10,7 @@
 //   WHATSAPP_MODE=log         nothing is sent: messages only go in the notifications log
 //
 // Each shop can send from a WhatsApp number of its own: AGRO_WHATSAPP_TOKEN and
-// AGRO_WHATSAPP_PHONE_NUMBER_ID (HILLS_… for Kurinji Roots), and AGRO_WHATSAPP_TEMPLATE_LANG when its
+// AGRO_WHATSAPP_PHONE_NUMBER_ID, and AGRO_WHATSAPP_TEMPLATE_LANG when its
 // templates are in another language. Once a shop has either it uses only its own; until then it
 // sends from the shared number above. A number in another WhatsApp Business account needs the
 // templates made in that account too.

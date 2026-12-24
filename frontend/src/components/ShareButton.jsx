@@ -35,7 +35,7 @@ async function copy(text) {
 
 // Shares a page (a product): the phone's own share sheet on phones and tablets, otherwise a menu of
 // WhatsApp, Facebook, X, Telegram, email and copying the link. `text` is the line that goes with
-// the link ("Nilgiris Mace, ₹300.00 at Kurinji Roots").
+// the link ("Garden Hand Tool Set, ₹399.00 at Kurinji Agro").
 export default function ShareButton({ title, text, url, size = 'large', sx }) {
   const [anchor, setAnchor] = useState(null);
 

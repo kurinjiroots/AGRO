@@ -1,4 +1,4 @@
-# Kurinji Roots Agro: sites and deployment
+# Kurinji Agro: sites and deployment
 
 | Site   | Address                 | What it is                                   | Built from                |
 |--------|-------------------------|----------------------------------------------|---------------------------|
@@ -18,9 +18,10 @@ All four sites run from **one Node app** (`backend/`) on the BigRock VPS (64.247
 the domain of each request to decide which site to serve (`backend/src/config/sites.js`); on the
 server it runs the Agro shop only (`SHOP=agro` in its `backend/.env`).
 
-**The code still knows both shops.** It came from the Kurinji Roots project and is shared with
-it: on your own computer (without `SHOP`) one app runs both shops, and the tests check both.
-Taking Kurinji Roots' parts out of this project is a later step.
+**Only the Agro shop's sites are built** (24 Dec 2026: nothing of Kurinji Roots is in the shop, its
+panels or the files browsers download). The server code can still run a second shop: without
+`SHOP` the automatic tests run one beside Agro, to check that each shop's customers, orders and
+settings stay its own. It never runs on the live server.
 
 ## On your own computer
 
@@ -39,10 +40,9 @@ npm start               # starts the server on port 3000
 | Admin         | http://admin.kurinjiagro.localhost:3000      |
 | Seller        | http://seller.kurinjiagro.localhost:3000     |
 | API           | http://api.kurinjiagro.localhost:3000        |
-| Kurinji Roots | http://kurinjiroots.localhost:3000 (the other shop, only on your computer) |
 
 For live reloading while you change the frontend, `npm run dev` runs the API and the sites on
-http://localhost:5173 (Agro), 5175 (Admin), 5176 (Seller) and 5174 (Kurinji Roots).
+http://localhost:5173 (Agro), 5175 (Admin) and 5176 (Seller).
 
 `npm test --prefix backend` runs the checks (`backend/test/e2e.js` and `backend/test/shops.js`),
 each on a throwaway MongoDB of its own.

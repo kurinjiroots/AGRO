@@ -12,14 +12,10 @@ import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import Logo from './Logo.jsx';
 import PaymentMethods from './PaymentMethods.jsx';
 import { useCategoryTree } from '../hooks.js';
-import { SITE, siteUrl, STORES } from '../site.js';
 import { brand } from '../brand.js';
 import { sunny, wide } from './sunny.jsx';
 
 const muted = 'rgba(255,255,255,.72)';
-// The other shop of the two, for a link to it
-const otherShop = STORES.find((store) => store.id !== SITE);
-
 function Column({ title, children }) {
   return (
     <Box>
@@ -104,7 +100,6 @@ export default function Footer() {
             {(settings.sales_email || settings.contact_email) && (
               <FooterLink href={`mailto:${settings.sales_email || settings.contact_email}?subject=${encodeURIComponent(`Selling on ${settings.store_name}`)}`}>Sell with us</FooterLink>
             )}
-            {otherShop && <FooterLink href={siteUrl(otherShop.id)}>Visit our {otherShop.name} shop</FooterLink>}
           </Column>
         </Box>
       </Container>

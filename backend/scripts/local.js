@@ -32,7 +32,6 @@ const ADMIN = { email: 'admin@example.com', password: 'try-it-locally' };
     Agro shop      http://kurinjiagro.localhost:${PORT}
     Admin panel    http://admin.kurinjiagro.localhost:${PORT}   (${ADMIN.email} / ${ADMIN.password})
     Seller panel   http://seller.kurinjiagro.localhost:${PORT}
-    Kurinji Roots  http://kurinjiroots.localhost:${PORT}
   Sample data only, not the live shop's. Ctrl+C stops it and throws everything away.
 `);
   }, 4000);

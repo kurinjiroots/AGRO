@@ -511,7 +511,7 @@ async function write(report, fonts, pages, pageWidth, pageHeight) {
   objects[1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
 
   const now = new Date(Date.now() + 330 * 60000).toISOString().replace(/[-:T]/g, '').slice(0, 14);
-  const info = add(`<< /Title ${hexText(report.title)} /Author ${hexText(report.owner || '')} /Producer (Kurinji Roots) /CreationDate (D:${now}+05'30') >>`);
+  const info = add(`<< /Title ${hexText(report.title)} /Author ${hexText(report.owner || '')} /Producer (Kurinji Agro) /CreationDate (D:${now}+05'30') >>`);
 
   // Header, the objects, and the table of where each starts
   const parts = [encoder.encode('%PDF-1.7\n'), new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a])];

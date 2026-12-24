@@ -31,7 +31,7 @@ const CHANNELS = [
   { key: 'whatsapp', label: 'WhatsApp', icon: <WhatsAppIcon fontSize="small" /> },
 ];
 
-// Whose mailboxes or number the shop sends from: its own (AGRO_… / HILLS_… in backend/.env) or the
+// Whose mailboxes or number the shop sends from: its own (AGRO_… in backend/.env) or the
 // ones both shops share until it has its own
 function AccountNote({ status, what }) {
   if (!status.ownNames || !status.ownNames.length) return null;
@@ -47,7 +47,7 @@ function AccountNote({ status, what }) {
 
 // What .env needs for each channel, shown while it is not set up
 const SETUP = {
-  email: 'In backend/.env on the server (or as GitHub secrets, see DEPLOY.md): SMTP_USER and SMTP_PASSWORD for the orders mailbox (e.g. orders@kurinjiroots.com), and SMTP_OFFERS_USER and SMTP_OFFERS_PASSWORD for registration and offers (e.g. hello@kurinjiroots.com). Titan’s server smtp.titan.email on port 465 is used unless SMTP_HOST / SMTP_PORT say otherwise. In Titan, turn on “Enable Titan on other apps” for each mailbox, or its login is refused.',
+  email: 'In backend/.env on the server (or as GitHub secrets, see DEPLOY.md): SMTP_USER and SMTP_PASSWORD for the orders mailbox (e.g. orders@kurinjiagro.com), and SMTP_OFFERS_USER and SMTP_OFFERS_PASSWORD for registration and offers (e.g. hello@kurinjiagro.com). Titan’s server smtp.titan.email on port 465 is used unless SMTP_HOST / SMTP_PORT say otherwise. In Titan, turn on “Enable Titan on other apps” for each mailbox, or its login is refused.',
   whatsapp: 'In backend/.env on the server (or as GitHub secrets, see DEPLOY.md): WHATSAPP_TOKEN (a permanent System User token from Meta Business settings) and WHATSAPP_PHONE_NUMBER_ID (WhatsApp Manager › API setup). Then create the templates below in WhatsApp Manager.',
 };
 

@@ -5,7 +5,7 @@
 //
 // Each shop can have a Shiprocket account of its own (asked for on 10 Dec 2026: "need to maintain
 // separate payment gateway and shipping for agro"): AGRO_SHIPROCKET_EMAIL and
-// AGRO_SHIPROCKET_PASSWORD for the Agro shop (HILLS_… for Kurinji Roots). A shop without one uses
+// AGRO_SHIPROCKET_PASSWORD for the Agro shop. A shop without one uses
 // the login above, shared. Everything here works for one shop at a time: of(store) answers this
 // service for that shop, with its account (`account`: the shop's own, 'agro' or 'hills', or
 // 'shared') and its test or live delivery. A parcel remembers the account it was entered in, and

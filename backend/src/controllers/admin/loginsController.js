@@ -53,7 +53,7 @@ exports.create = async (req, res) => {
   const hash = bcrypt.hashSync(password, 12);
   if (panel === 'admin') await Admin.create(email, hash, [store]);
   else {
-    const name = (await Setting.get('store_name', store)) || (store === 'agro' ? 'Kurinji Roots Agro' : 'Kurinji Roots');
+    const name = (await Setting.get('store_name', store)) || (store === 'agro' ? 'Kurinji Agro' : store);
     await Seller.create({ name, contact_name: '', email, commission_rate: 0, approval: 'approved', house: true, stores: [store] }, hash);
   }
   console.log(`[logins] ${req.admin.email} added a ${panel} login for ${store}: ${email}`);

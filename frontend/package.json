@@ -7,12 +7,10 @@
   "scripts": {
     "dev": "vite --mode agro",
     "dev:agro": "vite --mode agro",
-    "dev:hills": "vite --mode hills",
     "dev:admin": "vite --mode admin",
     "dev:seller": "vite --mode seller",
-    "build": "vite build --mode agro && vite build --mode hills && vite build --mode admin && vite build --mode seller",
+    "build": "vite build --mode agro && vite build --mode admin && vite build --mode seller",
     "build:agro": "vite build --mode agro",
-    "build:hills": "vite build --mode hills",
     "build:admin": "vite build --mode admin",
     "build:seller": "vite build --mode seller"
   },

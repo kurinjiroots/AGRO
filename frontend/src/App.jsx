@@ -8,7 +8,6 @@ import { fetchAccount } from './slices/accountSlice.js';
 import { Loading } from './components/ui.jsx';
 import { TopProgress } from './components/Loader.jsx';
 import Layout from './components/Layout.jsx';
-import Home from './pages/Home.jsx';
 import HomeSunny from './pages/HomeSunny.jsx';
 import Shop from './pages/Shop.jsx';
 import Categories from './pages/Categories.jsx';
@@ -33,16 +32,14 @@ import PageMeta from './components/PageMeta.jsx';
 import WhatsAppButton from './components/WhatsAppButton.jsx';
 import MetaPixel from './components/MetaPixel.jsx';
 import { BUSINESS_NAME, isShop, SITE } from './site.js';
-import { brand } from './brand.js';
 
-// Both shops share the page frame and pages; each brings its own colours, words and logo
-// (brand.js). The Agro shop's sunny look has a home page of its own.
+// The shop's page frame and pages, in its colours, words and logo (brand.js)
 const ShopFrame = Layout;
-const HomePage = brand.style === 'sunny' ? HomeSunny : Home;
+const HomePage = HomeSunny;
 const CategoriesPage = Categories;
 const AboutPage = About;
 
-// Each panel is its own site (admin.kurinjiroots.com, seller.kurinjiroots.com) and only its own build
+// Each panel is its own site (admin.kurinjiagro.com, seller.kurinjiagro.com) and only its own build
 // loads it; the shops never download them.
 const AdminApp = SITE === 'admin' ? lazy(() => import('./admin/AdminApp.jsx')) : null;
 const SellerApp = SITE === 'seller' ? lazy(() => import('./seller/SellerApp.jsx')) : null;

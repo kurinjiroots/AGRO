@@ -1,7 +1,7 @@
 {
-  "name": "kurinji-roots-logo",
+  "name": "kurinji-agro-logo",
   "private": true,
-  "description": "Builds the Kurinji Roots and Kurinji Roots Agro logo files (see build.js)",
+  "description": "Builds the Kurinji Agro logo files (see build.js)",
   "scripts": {
     "build": "node build.js && node pack.js",
     "logo-pack": "node pack.js"

@@ -13,7 +13,7 @@ if (!process.env.MONGODB_URI) {
 }
 
 const { connect } = require('./src/config/db');
-const { URLS, SHOP, SHOPS, localUrls } = require('./src/config/sites');
+const { URLS, SHOP, SHOPS, HOME, isStore, localUrls } = require('./src/config/sites');
 const { importShop, unauthorized, scrub } = require('./src/config/importShop');
 
 // The live server runs one shop (SHOP); a computer the store is developed on, and the tests, both
@@ -61,7 +61,8 @@ async function start() {
     if (payments.PROVIDER === 'mock') console.warn('PAYMENT_PROVIDER=mock: test payments only, no real money is collected.');
     // Each shop takes payments with its own keys or the shared ones (paymentService)
     for (const store of SHOPS) payments.configError(store).then((problem) => { if (problem) console.warn(`Payments are not configured in the ${store} shop: ${problem}`); }).catch(() => {});
-    const missing = APPS.filter((name) => !fs.existsSync(path.join(DIST_DIR, name, 'index.html')));
+    // (Only this project's sites are built: the Agro shop and its panels)
+    const missing = APPS.filter((name) => (!isStore(name) || name === HOME) && !fs.existsSync(path.join(DIST_DIR, name, 'index.html')));
     if (missing.length) console.warn(`Not built yet: ${missing.join(', ')}. Run "npm run build", or use "npm run dev" for development.`);
   });
 }

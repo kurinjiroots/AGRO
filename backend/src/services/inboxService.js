@@ -1,16 +1,16 @@
-// The sales mailbox (e.g. sales@kurinjiroots.com) inside the admin panel: its emails are read from
+// The sales mailbox (e.g. sales@kurinjiagro.com) inside the admin panel: its emails are read from
 // the mail server over IMAP, and replies are sent from it over SMTP, with a copy put in its Sent
 // folder as a mail app would. Nothing is kept in the database: the mail server is the record.
 //
 // backend/.env:
-//   SALES_MAIL_USER      the mailbox, e.g. sales@kurinjiroots.com
+//   SALES_MAIL_USER      the mailbox, e.g. sales@kurinjiagro.com
 //   SALES_MAIL_PASSWORD  its password
 //   IMAP_HOST            where mail is read (imap.titan.email when left out)
 //   IMAP_PORT            993 (TLS) when left out
 // Replies go out through the same mail server as the other emails (SMTP_HOST, SMTP_PORT).
 //
 // Each shop can have a sales mailbox of its own: AGRO_SALES_MAIL_USER and AGRO_SALES_MAIL_PASSWORD
-// (HILLS_… for Kurinji Roots; AGRO_IMAP_HOST and AGRO_IMAP_PORT only when it is on another mail
+// (AGRO_IMAP_HOST and AGRO_IMAP_PORT only when it is on another mail
 // server). Once a shop has its own it shows only that one; until then it shows the shared one.
 const imap = require('./imapClient');
 const mail = require('./mailService');

@@ -1,5 +1,5 @@
-// The seller panel (seller.kurinjiroots.com): a seller's own products, the orders that contain them
-// and their earnings. A seller sells in either shop, Agro or Kurinji Roots, choosing the shop per product.
+// The seller panel (seller.kurinjiagro.com): a seller's own products, the orders that contain them
+// and their earnings.
 // Only the store opens seller accounts (admin panel). Sellers add and edit their products; the store
 // approves them and switches them on and off. The store's own "house" account signs in here too, to
 // add and edit the shop's own products and send their orders as the admin panel does (Shiprocket on the
@@ -81,14 +81,11 @@ import { brand } from '../brand.js';
 import PasswordField from '../components/PasswordField.jsx';
 import { AccountMenu, ForgotPassword, MyProfile, ResetPassword, SignInFrame } from './Account.jsx';
 
-// Links to the two shops, opened in a new tab
-function ShopLinks({ label = 'Visit the shops:' }) {
+// A link to the shop, opened in a new tab
+function ShopLinks({ label = 'Visit the shop:' }) {
   return (
     <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
-      {label}{' '}
-      {STORES.map((store, index) => (
-        <span key={store.id}>{index > 0 && ' · '}<Link href={siteUrl(store.id)} target="_blank" rel="noreferrer">{store.name}</Link></span>
-      ))}
+      {label}{' '}<Link href={siteUrl('agro')} target="_blank" rel="noreferrer">{BUSINESS_NAME}</Link>
     </Typography>
   );
 }
@@ -140,7 +137,7 @@ function Login() {
           <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }} data-seller-accounts-note>
             Seller accounts are opened by {storeName}.{' '}
             {writeTo
-              ? <>Want to sell on {STORES.map((store) => store.name).join(' or ')}? <Link href={`mailto:${writeTo}?subject=${encodeURIComponent('Selling with ' + storeName)}`} sx={{ fontWeight: 600 }}>Write to us</Link></>
+              ? <>Want to sell on {BUSINESS_NAME}? <Link href={`mailto:${writeTo}?subject=${encodeURIComponent('Selling with ' + storeName)}`} sx={{ fontWeight: 600 }}>Write to us</Link></>
               : 'Ask the store to open one for you.'}
           </Typography>
           <ShopLinks />

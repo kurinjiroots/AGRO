@@ -34,33 +34,6 @@ export const fallbackBanner = (settings) => ({
   button_text: 'Shop all products', button_link: '/shop', button2_text: '', button2_link: '',
 });
 
-// Kurinji Roots' banner art: ranges of hills fading into the mist, with a few Kurinji blooms
-// (the violet flower the shop is named after) in the nearest one
-function Hills() {
-  const ranges = [
-    // Far peaks, then nearer ridges, then the rolling slope in front
-    ['M0 250 L90 190 L170 225 L280 130 L390 205 L470 165 L580 230 L700 120 L820 200 L930 150 L1050 215 L1200 140 L1200 400 L0 400 Z', 0.07],
-    ['M0 290 C110 240 190 250 290 215 S470 250 560 225 S760 180 880 230 S1080 250 1200 205 L1200 400 L0 400 Z', 0.1],
-    ['M0 340 C140 300 280 318 420 300 S700 270 860 305 S1080 320 1200 290 L1200 400 L0 400 Z', 0.15],
-  ];
-  const blooms = [[760, 300], [800, 292], [840, 304], [1010, 306], [1050, 298], [1090, 312], [1130, 300]];
-  return (
-    <>
-      <Box component="svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice"
-        sx={{ position: 'absolute', left: 0, bottom: 0, width: '100%', height: { xs: '55%', md: '72%' } }}>
-        {ranges.map(([d, opacity]) => <path key={d} d={d} fill="#fff" opacity={opacity} />)}
-        {blooms.map(([x, y], i) => (
-          <g key={i} transform={`translate(${x} ${y})`} opacity={0.5}>
-            <circle r="7" fill={brand.primary.light} />
-            <circle r="3" fill={brand.secondary.light} />
-          </g>
-        ))}
-      </Box>
-      <LogoLine size={{ xs: 44, md: 66 }} sx={{ position: 'absolute', right: { xs: 24, md: 120 }, top: { xs: 20, md: 48 }, opacity: 0.3, animation: 'float 8s ease-in-out infinite' }} />
-    </>
-  );
-}
-
 // One slide. `image` is a full address, so the admin preview can pass a photo not uploaded yet;
 // `photo`, an uploaded photo's name, loads the copy that fits the screen instead.
 // With a photo, it fills the whole slide and the text sits on top of it.
@@ -120,12 +93,10 @@ export function BannerSlide({ banner, image, photo, animate = true }) {
         <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <Box sx={{ position: 'absolute', width: 340, height: 340, borderRadius: '50%', right: -90, top: -120, background: `radial-gradient(circle, rgba(${brand.rgb.glow},.35), transparent 65%)` }} />
           <Box sx={{ position: 'absolute', width: 260, height: 260, borderRadius: '50%', left: '38%', bottom: -160, background: 'radial-gradient(circle, rgba(255,255,255,.16), transparent 65%)' }} />
-          {brand.mark === 'hills' ? <Hills /> : (
-            <>
-              <GrassOutlinedIcon sx={{ position: 'absolute', right: { xs: -50, md: 60 }, bottom: -34, fontSize: { xs: 230, md: 360 }, opacity: 0.13 }} />
-              <LogoLine size={{ xs: 44, md: 70 }} sx={{ position: 'absolute', right: { xs: 24, md: 330 }, top: { xs: 20, md: 56 }, opacity: 0.28, animation: 'float 7s ease-in-out infinite' }} />
-            </>
-          )}
+          <>
+            <GrassOutlinedIcon sx={{ position: 'absolute', right: { xs: -50, md: 60 }, bottom: -34, fontSize: { xs: 230, md: 360 }, opacity: 0.13 }} />
+            <LogoLine size={{ xs: 44, md: 70 }} sx={{ position: 'absolute', right: { xs: 24, md: 330 }, top: { xs: 20, md: 56 }, opacity: 0.28, animation: 'float 7s ease-in-out infinite' }} />
+          </>
         </Box>
       )}
 

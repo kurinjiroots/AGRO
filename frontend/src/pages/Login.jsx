@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link as RouterLink, Navigate, useSearchParams } from 'react-router';
 import Alert from '@mui/material/Alert';
 import Avatar from '@mui/material/Avatar';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import Divider from '@mui/material/Divider';
@@ -16,39 +15,13 @@ import Typography from '@mui/material/Typography';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import { login, register as registerAccount, takeGoogleSignIn } from '../slices/accountSlice.js';
 import { ErrorAlert, Loading, Panel } from '../components/ui.jsx';
-import { ArchArt, eyebrowSx } from '../components/boutique/parts.jsx';
-import { displayFont } from '../theme.js';
-import { brand } from '../brand.js';
 import PasswordField from '../components/PasswordField.jsx';
 import GoogleButton, { GOOGLE_PROBLEMS } from '../components/GoogleButton.jsx';
 
-// Kurinji Roots' boutique look (brand.js) sets the form beside a picture instead of in a box
-const boutique = brand.style === 'boutique';
-
-// The frame of the sign-in pages (this one, and the forgotten-password ones, PasswordReset.jsx):
-// Kurinji Roots' form beside the arched picture of the hills, with `art` written on it, or else a
+// The frame of the sign-in pages (this one, and the forgotten-password ones, PasswordReset.jsx): a
 // panel with an icon. `onSubmit` makes it a form. `lead` is said under the title.
-export function AuthFrame({ title, eyebrow, lead, art, icon, onSubmit, children, ...props }) {
+export function AuthFrame({ title, lead, icon, onSubmit, children, ...props }) {
   const form = onSubmit ? { component: 'form', onSubmit, noValidate: true } : {};
-  if (boutique) {
-    return (
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 4, md: 10 }, alignItems: 'center', maxWidth: 1000, mx: 'auto' }}>
-        <Box sx={{ display: { xs: 'none', md: 'block' }, justifySelf: 'center', width: '100%', maxWidth: 400 }}>
-          <ArchArt>
-            <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, px: 4, pb: 4, color: '#fff', textAlign: 'center' }}>
-              <Typography sx={{ fontFamily: displayFont, fontStyle: 'italic', fontSize: '1.35rem', lineHeight: 1.35 }}>{art}</Typography>
-            </Box>
-          </ArchArt>
-        </Box>
-        <Box {...form} sx={{ width: '100%', maxWidth: 420, mx: 'auto' }} {...props}>
-          {eyebrow && <Typography sx={{ ...eyebrowSx, mb: 1 }}>{eyebrow}</Typography>}
-          <Typography variant="h1" sx={{ fontSize: { xs: '2.1rem', md: '2.6rem' }, fontWeight: 600, mb: 1 }}>{title}</Typography>
-          {lead && <Typography color="text.secondary" sx={{ mb: 3.5, overflowWrap: 'anywhere' }}>{lead}</Typography>}
-          <Stack spacing={2}>{children}</Stack>
-        </Box>
-      </Box>
-    );
-  }
   return (
     <Panel {...form} sx={{ maxWidth: 440, mx: 'auto', mt: { xs: 1, md: 4 }, p: { xs: 2.5, sm: 4 } }} {...props}>
       <Stack spacing={2}>
@@ -153,11 +126,8 @@ export default function Login({ register = false }) {
     </>
   );
 
-  // Kurinji Roots: the form beside the arched picture of the hills, with a line under the title
   return (
-    <AuthFrame onSubmit={submit} title={register ? 'Create your account' : 'Sign in'} eyebrow={register ? 'Join us' : 'Welcome back'}
-      art={register ? 'Join us for the best of the hills.' : 'Welcome back to the hills.'}
-      lead={boutique ? (register ? 'Save your addresses, follow your orders and check out faster.' : 'Sign in to follow your orders and check out faster.') : null}>
+    <AuthFrame onSubmit={submit} title={register ? 'Create your account' : 'Sign in'}>
       {fields}
     </AuthFrame>
   );

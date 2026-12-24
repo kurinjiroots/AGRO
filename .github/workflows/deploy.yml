@@ -320,7 +320,7 @@ jobs:
           # for the domain (made by hand) sent it to Kurinji Roots' app, which knows the Agro shop too
           body=$(ssh vps "curl -fsS --max-time 20 https://kurinjiagro.com/api/store" 2>/dev/null || true)
           api=$(ssh vps "curl -fsS --max-time 20 https://api.kurinjiagro.com/" 2>/dev/null || true)
-          if printf '%s' "$body" | grep -q '"store":"agro"' && printf '%s' "$api" | grep -q 'Kurinji Roots Agro API'; then
+          if printf '%s' "$body" | grep -q '"store":"agro"' && printf '%s' "$api" | grep -q 'Kurinji Agro API'; then
             echo "https://kurinjiagro.com answers as the Agro shop."
           elif [ -n "$body" ]; then
             echo "::warning::https://kurinjiagro.com answers, but not as the Agro shop: nginx sends it to another app. Run deploy/setup-server.sh on the server again (DEPLOY.md)."

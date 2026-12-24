@@ -19,14 +19,14 @@ const DIST_DIR = path.join(__dirname, '..', '..', 'frontend', 'dist');
 const APPS = ['agro', 'hills', 'admin', 'seller'];
 // The app shown at an address that is none of the sites' (the server's IP address, plain
 // localhost). DEFAULT_SITE in .env changes it. An app that runs one shop (SHOP) shows its own.
-const DEFAULT_APP = SHOP || (APPS.includes(process.env.DEFAULT_SITE) ? process.env.DEFAULT_SITE : 'hills');
+const DEFAULT_APP = SHOP || (APPS.includes(process.env.DEFAULT_SITE) ? process.env.DEFAULT_SITE : 'agro');
 
 const app = express();
 
 // Behind a reverse proxy in production, so secure cookies, req.protocol and req.hostname work
 if (isProd) app.set('trust proxy', 1);
 
-// One address per page for search engines: www.kurinjiroots.com/... goes to kurinjiroots.com/...
+// One address per page for search engines: www.kurinjiagro.com/... goes to kurinjiagro.com/...
 app.use((req, res, next) => {
   const host = req.get('host') || '';
   if (!/^www\./i.test(host)) return next();
@@ -114,7 +114,7 @@ app.get('/api/meta', async (req, res) => {
 app.use('/api', require('./routes'));
 
 // The API's own domain has no pages, only this sign of life
-app.get('/', (req, res, next) => (req.site === 'api' ? res.json({ ok: true, service: 'Kurinji Roots Agro API' }) : next()));
+app.get('/', (req, res, next) => (req.site === 'api' ? res.json({ ok: true, service: 'Kurinji Agro API' }) : next()));
 
 // Every other address on a site is handled by that site's React app and its own router
 const serve = Object.fromEntries(APPS.map((name) => {

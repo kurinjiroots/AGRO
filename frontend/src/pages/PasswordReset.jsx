@@ -17,8 +17,8 @@ import PasswordField from '../components/PasswordField.jsx';
 import { notifySuccess } from '../utils/alerts.js';
 import { AuthFrame } from './Login.jsx';
 
-// What both pages share: the icon (the panel look) and the line on the picture (Kurinji Roots')
-const FRAME = { icon: <LockResetOutlinedIcon />, art: 'Back to the hills in a moment.' };
+// What both pages share: the icon
+const FRAME = { icon: <LockResetOutlinedIcon /> };
 
 const BackToSignIn = () => (
   <Typography variant="body2" sx={{ textAlign: 'center' }}>
@@ -55,7 +55,7 @@ export function ForgotPassword() {
 
   if (sent) {
     return (
-      <AuthFrame {...FRAME} title="Check your email" eyebrow="Forgot your password?" data-forgot="sent">
+      <AuthFrame {...FRAME} title="Check your email" data-forgot="sent">
         <Alert severity="success" data-forgot-sent>
           If <b>{sent.email}</b> has an account with us, a link to choose a new password is on its way. It works for {sent.minutes} minutes.
         </Alert>
@@ -70,7 +70,7 @@ export function ForgotPassword() {
     );
   }
   return (
-    <AuthFrame {...FRAME} onSubmit={submit} title="Forgot your password?" eyebrow="No problem" data-forgot="ask"
+    <AuthFrame {...FRAME} onSubmit={submit} title="Forgot your password?" data-forgot="ask"
       lead="Type the email you signed up with. We will send you a link to choose a new password.">
       {error && <ErrorAlert sx={{ mb: 0 }}>{error}</ErrorAlert>}
       <TextField name="email" label="Email" type="email" autoComplete="email" required size="medium" autoFocus
@@ -120,7 +120,7 @@ export function ResetPassword() {
   if (!link) return <Loading />;
   if (link.error) {
     return (
-      <AuthFrame {...FRAME} title="This link has run out" eyebrow="Forgot your password?" data-reset="expired">
+      <AuthFrame {...FRAME} title="This link has run out" data-reset="expired">
         <Alert severity="warning">{link.error}</Alert>
         <Button component={RouterLink} to="/forgot-password" variant="contained" size="large">Ask for a new link</Button>
         <BackToSignIn />
@@ -128,7 +128,7 @@ export function ResetPassword() {
     );
   }
   return (
-    <AuthFrame {...FRAME} onSubmit={submit} title="Choose a new password" eyebrow="Almost there" data-reset="form"
+    <AuthFrame {...FRAME} onSubmit={submit} title="Choose a new password" data-reset="form"
       lead={<>For your account <b>{link.email}</b>.</>}>
       {error && <ErrorAlert sx={{ mb: 0 }}>{error}</ErrorAlert>}
       <PasswordField name="password" label="New password" autoComplete="new-password" required size="medium" autoFocus

@@ -43,17 +43,12 @@ import { EmptyState, Loading } from '../components/ui.jsx';
 import { discountOf } from '../utils/format.js';
 import { addedToCart, viewedProduct } from '../utils/metaPixel.js';
 import { listProducts } from '../services/productService.js';
-import { SectionHeading } from '../components/boutique/parts.jsx';
+import { SectionHeading } from '../components/headings.jsx';
 import { displayFont } from '../theme.js';
 import { brand } from '../brand.js';
 
-// Kurinji Roots (hills) and Agro say things in their own words
-const hills = brand.mark === 'hills';
-
-// The promises under the buttons, in each shop's words
-const PROMISES = hills
-  ? [[SpaOutlinedIcon, 'Grown & made in the hills'], [VerifiedOutlinedIcon, 'Quality checked, packed fresh'], [LocalShippingOutlinedIcon, 'Delivered across India'], [LockOutlinedIcon, 'Secure payment']]
-  : [[VerifiedOutlinedIcon, 'Genuine products'], [SpaOutlinedIcon, 'Trusted by farmers'], [LocalShippingOutlinedIcon, 'Delivered to your door'], [LockOutlinedIcon, 'Secure payment']];
+// The promises under the buttons
+const PROMISES = [[VerifiedOutlinedIcon, 'Genuine products'], [SpaOutlinedIcon, 'Trusted by farmers'], [LocalShippingOutlinedIcon, 'Delivered to your door'], [LockOutlinedIcon, 'Secure payment']];
 
 // The stock line: a coloured dot and a few words
 function Stock({ stock }) {
@@ -161,7 +156,7 @@ export default function Product() {
   const carted = inCart > 0;
   const quantity = carted ? Math.max(1, Math.min(inCart, view.stock)) : Math.max(1, Math.min(qty, view.stock));
   const changeQuantity = (n) => (carted ? dispatch(setCartQty({ id: product.id, variant: size ? size.id : undefined, qty: n })) : setQty(n));
-  // What a shared link says with it: "Nilgiris Mace, ₹300.00 at Kurinji Roots"
+  // What a shared link says with it: "Garden Hand Tool Set, ₹399.00 at Kurinji Agro"
   const share = { title: product.name, text: `${product.name}, ${money(view.price)} at ${settings.store_name}`, url: `${window.location.origin}/product/${product.slug}` };
   const chat = chatProps(settings, `Hi ${settings.store_name}, I have a question about ${product.name}${size ? ` (${size.label})` : ''}: ${window.location.origin}/product/${product.slug}`);
 
@@ -216,7 +211,7 @@ export default function Product() {
             <Link component={RouterLink} to={`/shop?brand=${encodeURIComponent(product.brand)}`} underline="hover" data-brand
               sx={{ display: 'inline-block', mb: 0.75, fontWeight: 700, fontSize: '.78rem', letterSpacing: '.14em', textTransform: 'uppercase', color: 'secondary.dark' }}>{product.brand}</Link>
           )}
-          <Typography variant="h1" sx={{ mb: 1, fontSize: { xs: '1.9rem', md: '2.5rem' }, fontWeight: hills ? 600 : 800, lineHeight: 1.12 }}>{product.name}</Typography>
+          <Typography variant="h1" sx={{ mb: 1, fontSize: { xs: '1.9rem', md: '2.5rem' }, fontWeight: 800, lineHeight: 1.12 }}>{product.name}</Typography>
           {/* Its Tamil and local names (the product form's "Other names"), which search also finds it by */}
           {product.other_names && (
             <Typography color="text.secondary" sx={{ mt: -0.25, mb: 1.25, fontSize: '.98rem' }} data-other-names>Also called: {product.other_names}</Typography>

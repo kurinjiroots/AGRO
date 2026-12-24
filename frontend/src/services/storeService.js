@@ -1,7 +1,7 @@
 import { get, quietly, request } from './http.js';
 
 // Store name, currency, delivery fees, categories and the payment mode of the current shop,
-// or of `store` when named ('agro' or 'hills')
+// or of `store` when named ('agro')
 export const getStore = (store) => (store ? request('/store', { store }) : get('/store'));
 // The state, district and town of a PIN code, and the other places it serves, for the address
 // forms. Asked while the customer types, so without the progress bar.

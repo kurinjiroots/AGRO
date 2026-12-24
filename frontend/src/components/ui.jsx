@@ -16,11 +16,11 @@ import Typography from '@mui/material/Typography';
 import { panel, statusTones } from '../theme.js';
 import { formatMoney, STATUS_LABELS } from '../utils/format.js';
 import { brand } from '../brand.js';
-import { Ornament } from './boutique/parts.jsx';
+import { Ornament } from './headings.jsx';
 
 export { Loading } from './Loader.jsx';
 
-// Kurinji Roots' boutique look (brand.js) centres page titles under an ornament
+// The boutique look (brand.js style 'boutique') centres page titles under an ornament
 const boutique = brand.style === 'boutique';
 
 export const ErrorAlert = ({ children, sx }) => <Alert severity="error" sx={{ mb: 2, ...sx }}>{children}</Alert>;

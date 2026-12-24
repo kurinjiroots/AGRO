@@ -5,7 +5,7 @@ const { SHOP, SHOPS } = require('../config/sites');
 
 // Money settings (shipping_fee, free_shipping_over) are stored in minor units, like prices.
 const DEFAULTS = {
-  store_name: 'Kurinji Roots Agro',
+  store_name: 'Kurinji Agro',
   tagline: 'Quality seeds, fertilizers and farm supplies delivered to your door.',
   currency: 'INR',
   shipping_fee: '2500',
@@ -106,11 +106,11 @@ const DEFAULTS = {
 // WHATSAPP_NUMBER), they are used everywhere, in both shops, whatever the admin panel says; the
 // admin panel shows them as set in .env. A shop's own in .env, the same names with the shop in
 // front (AGRO_CONTACT_PHONE, HILLS_SALES_EMAIL, …), are used in that shop instead. Without .env,
-// the admin panel's values are used, and where those are empty, these (the details of Kurinji Roots).
+// the admin panel's values are used, and where those are empty, these (the details of Kurinji Agro).
 const CONTACT = {
-  contact_phone: { env: 'CONTACT_PHONE', fallback: '8682995445' },
-  contact_email: { env: 'CONTACT_EMAIL', fallback: 'info@kurinjiroots.com' },
-  sales_email: { env: 'SALES_EMAIL', fallback: 'sales@kurinjiroots.com' },
+  contact_phone: { env: 'CONTACT_PHONE', fallback: '9047548385' },
+  contact_email: { env: 'CONTACT_EMAIL', fallback: 'info@kurinjiagro.com' },
+  sales_email: { env: 'SALES_EMAIL', fallback: 'sales@kurinjiagro.com' },
   whatsapp: { env: 'WHATSAPP_NUMBER', fallback: '' },
 };
 // A contact detail from .env for the shop: its own (AGRO_CONTACT_PHONE), else the shared one, else ''

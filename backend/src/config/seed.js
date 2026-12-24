@@ -3,7 +3,7 @@
 //    while developing only. The live shop started with it too and, on 3 Dec 2026, asked for every
 //    product it had to go, to sell its own range (clearHillsProducts). Its home page banner is its own
 //    design (addHillsBanner).
-//  - Kurinji Roots Agro: a range of farm supplies with photos and pack sizes. A new install gets
+//  - Kurinji Agro: a range of farm supplies with photos and pack sizes. A new install gets
 //    it while developing (seedAgro); the live Agro shop, which started with the first, thinner
 //    sample, has it brought up to date once (refreshAgroSample), with two banner slides.
 // Prices are in paise (18000 = ₹180), weights in grams as packed.
@@ -22,7 +22,7 @@ const PHOTO_DIR = path.join(__dirname, '..', '..', 'sample-photos');
 
 const AGRO_CATEGORIES = ['Seeds', 'Fertilizers', 'Crop Protection', 'Irrigation', 'Tools & Equipment', 'Animal Feed'];
 
-// Kurinji Roots Agro's range. `sizes` are its pack sizes, [label, price, mrp, stock, weight] each;
+// Kurinji Agro's range. `sizes` are its pack sizes, [label, price, mrp, stock, weight] each;
 // a product without them has one unit, price, mrp, stock and weight. `was` is the product of the
 // first sample it replaces. No brand is given: the admin adds the real maker's.
 const AGRO_PRODUCTS = [

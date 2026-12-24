@@ -8,10 +8,6 @@ import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '@fontsource-variable/plus-jakarta-sans';
-// Kurinji Roots' headings (see brand.js). Browsers only download it on pages that use it.
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/fraunces/wght-italic.css';
-import '@fontsource-variable/dm-sans';
 // The Agro shop's type (brand.js): Poppins for headings, Nunito to read and on buttons
 import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/600.css';

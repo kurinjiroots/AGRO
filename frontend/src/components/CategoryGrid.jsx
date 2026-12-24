@@ -30,7 +30,7 @@ const CATEGORY_ICONS = [
   [/irrigat|water|drip|sprink/, WaterDropOutlinedIcon],
   [/tool|equip|machin/, HandymanOutlinedIcon],
   [/feed|animal|poultry|cattle/, PetsOutlinedIcon],
-  // Kurinji Roots' hill products
+  // Produce, should the shop sell any
   [/honey|bee/, EmojiNatureOutlinedIcon],
   [/tea|coffee/, EmojiFoodBeverageOutlinedIcon],
   [/spice|pepper|cardamom|masala|clove|cinnamon/, LocalFireDepartmentOutlinedIcon],

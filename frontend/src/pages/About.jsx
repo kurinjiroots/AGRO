@@ -68,10 +68,7 @@ export default function About() {
 
       <Reveal>
         <Box sx={{ display: 'grid', gap: 2.5, mb: 3, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
-          {/* Each shop in its own words */}
-          {brand.mark === 'hills'
-            ? <Value icon={<SpaOutlinedIcon />} title="Straight from the hills">Spices, tea, coffee and honey from small growers on the hills, packed fresh in small batches.</Value>
-            : <Value icon={<SpaOutlinedIcon />} title="Chosen for the field">Products picked for the crops and conditions our customers actually work with.</Value>}
+          <Value icon={<SpaOutlinedIcon />} title="Chosen for the field">Products picked for the crops and conditions our customers actually work with.</Value>
           <Value icon={<VerifiedOutlinedIcon />} title="Clear prices">The price and pack size are on every product. No surprises at checkout.</Value>
           <Value icon={<LocalShippingOutlinedIcon />} title="Delivered to you">{delivery}</Value>
           <Value icon={<SupportAgentOutlinedIcon />} title="Help when you need it">Ask about an order, a delivery or a product from your account and we reply there.</Value>

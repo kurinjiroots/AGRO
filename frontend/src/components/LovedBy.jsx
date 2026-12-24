@@ -10,7 +10,7 @@ import FormatQuoteIcon from '@mui/icons-material/FormatQuote';
 import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
 import { getLatestReviews } from '../services/productService.js';
 import { ProductImage } from './ProductCard.jsx';
-import { SectionHeading } from './boutique/parts.jsx';
+import { SectionHeading } from './headings.jsx';
 import { Reveal } from './motion.jsx';
 import { brand } from '../brand.js';
 import { sunny } from './sunny.jsx';

@@ -1,24 +1,23 @@
 /* global __SITE__, __SITE_URLS__, __HOME_SHOP__ */
 // Which site this build is, set by vite.config.mjs from the mode it was built or run in:
-//   'agro'   the Agro shop       (kurinjiagro.com), agricultural products: this project's shop
-//   'hills'  the Kurinji Roots shop (kurinjiroots.com: a project of its own; here only while developing)
+//   'agro'   the Agro shop       (kurinjiagro.com), agricultural products
 //   'admin'  the admin panel     (admin.kurinjiagro.com)
 //   'seller' the seller panel    (seller.kurinjiagro.com)
 export const SITE = __SITE__;
 // The shop this project is (vite.config.mjs): the panels are its
 export const HOME = __HOME_SHOP__;
 
-// The shops, each with its own catalogue, banners, orders and settings
+// The shop, with its catalogue, banners, orders and settings. (The server can run more than one shop
+// and names each request's; this site is only the Agro shop's.)
 export const STORES = [
-  { id: 'hills', name: 'Kurinji Roots', description: 'Hill products shopping' },
   { id: 'agro', name: 'Agro', description: 'Agricultural shopping' },
 ];
 export const storeLabel = (id) => (STORES.find((store) => store.id === id) || STORES[0]).name;
 
-export const isShop = SITE === 'agro' || SITE === 'hills';
+export const isShop = SITE === 'agro';
 
-// Wording that depends on what a shop sells. The panels use Agro's. `brands`: the shop shows its
-// products' brands (the "Brands" menu and filter); Kurinji Roots sells its own, so it does not.
+// Wording that depends on what the shop sells. `brands`: the shop shows its products' brands (the
+// "Brands" menu and filter).
 const COPY = {
   agro: {
     brands: true,
@@ -30,30 +29,11 @@ const COPY = {
     about: 'is an online store for farmers, growers and home gardeners. We bring together quality seeds, farm tools and crop chemicals in one place, so you can order what the season needs without travelling from shop to shop.',
     noReturns: 'Opened seed packets and crop chemicals cannot be returned unless faulty.',
   },
-  hills: {
-    brands: false,
-    search: 'Search hill produce, spices, honey…',
-    quality: 'Genuine produce from the hills',
-    browse: 'Fresh from the hills, sorted for you',
-    featured: 'Loved by our customers this season',
-    // The shop's story in its own words, on the About page and on the home page. {name} is the
-    // shop's name (Settings › Store details).
-    story: {
-      title: '{name} – From the Hills',
-      intro: 'Discover the flavours of the hills with {name}.',
-      body: [
-        'We bring together a carefully selected collection of tea, coffee, chocolates, premium spices and hill products. Explore cardamom, black pepper, nutmeg, mace, hill garlic and many more products.',
-        'From everyday favourites to premium ingredients, discover products selected with care and delivered to your doorstep across India.',
-      ],
-      closing: '{name} – Bringing the goodness of the hills closer to you.',
-    },
-    noReturns: 'Food items that have been opened cannot be returned unless faulty.',
-  },
 };
-export const shopCopy = COPY[isShop ? SITE : 'agro'];
+export const shopCopy = COPY.agro;
 
-// The business behind the panels: this project's shop's name
-export const BUSINESS_NAME = HOME === 'agro' ? 'Kurinji Roots Agro' : 'Kurinji Roots';
+// The business behind the shop and its panels
+export const BUSINESS_NAME = 'Kurinji Agro';
 
 // Opened on this computer as <name>.localhost (see backend/src/config/sites.js)? Then links to the
 // other sites stay on this computer too: kurinjiagro.com -> kurinjiagro.localhost:3000
@@ -74,7 +54,7 @@ const ADMIN_STORE_KEY = 'adminStore';
 
 function savedAdminStore() {
   try {
-    // A link that names the shop (?shop=hills, in the store's new order emails) opens the panel on it
+    // A link that names the shop (?shop=agro, in the store's new order emails) opens the panel on it
     const asked = new URLSearchParams(window.location.search).get('shop');
     if (STORES.some((store) => store.id === asked)) localStorage.setItem(ADMIN_STORE_KEY, asked);
     const saved = localStorage.getItem(ADMIN_STORE_KEY);

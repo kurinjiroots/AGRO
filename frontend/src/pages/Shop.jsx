@@ -35,7 +35,7 @@ import { sunny } from '../components/sunny.jsx';
 // The Agro shop's wider page fits four cards a row on a big screen
 const WIDE_COLUMNS = sunny ? 4 : 3;
 
-// Kurinji Roots' boutique look (brand.js): the filters sit beside the products with a hairline
+// The boutique look (brand.js style 'boutique'): the filters sit beside the products with a hairline
 // between them, and the heading is large and open, with no boxes round either
 const flat = brand.style === 'boutique';
 const FLAT_ASIDE = { borderRight: 1, borderColor: 'divider', pr: 1, '& [data-filter]:first-of-type': { borderTop: 0 } };

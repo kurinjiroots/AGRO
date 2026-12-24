@@ -16,7 +16,7 @@ export const onActivity = (listener) => {
 
 // Calls the backend. Throws an Error carrying `status` and the response `data` on failure.
 // Every other service goes through this. Calls are about the current shop (see site.js);
-// `store` asks about another one, e.g. the seller panel reading the Hills categories.
+// `store` asks about another one, e.g. the seller panel reading the categories of the shop a product is for.
 export async function request(path, options) {
   changed(1);
   try {

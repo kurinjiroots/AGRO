@@ -45,7 +45,7 @@ export function SignInFrame({ children, ...props }) {
     <SignInShell name={BUSINESS_NAME} role="Seller panel" {...props}
       headline={`Sell with ${BUSINESS_NAME}.`}
       points={['Your products and their stock', 'The orders you send', 'What you have earned']}
-      footnote={`For sellers on ${STORES.map((store) => store.name).join(' and ')}.`}>
+      footnote={`For sellers on ${BUSINESS_NAME}.`}>
       {children}
     </SignInShell>
   );

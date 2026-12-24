@@ -3,7 +3,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { col } = require('./db');
-const { SHOP, SHOPS } = require('./sites');
+const { SHOP, SHOPS, HOME } = require('./sites');
 const Setting = require('../models/settingModel');
 const Admin = require('../models/adminModel');
 const Banner = require('../models/bannerModel');
@@ -102,14 +102,33 @@ module.exports = async function bootstrap() {
     await Setting.set('hills_named_kurinji', '1');
   }
 
-  // The business is Kurinji Roots, and its farm-supplies shop Kurinji Roots Agro. An Agro shop name
-  // or banner title still one of the old ones ("Agrinanban", or the placeholder "Green Harvest")
-  // takes the new name; anything the admin chose is left alone. Runs once.
+  // The Agro shop is Kurinji Agro. An Agro shop name or banner title still one of the old ones
+  // ("Agrinanban", or the placeholder "Green Harvest") takes the name; anything the admin chose is
+  // left alone. Runs once.
   if (!(await Setting.get('agro_named_kurinji'))) {
     const OLD = ['Agrinanban', 'Green Harvest'];
-    if (OLD.includes(await Setting.get('store_name', 'agro'))) await Setting.set('store_name', 'Kurinji Roots Agro', 'agro');
-    await col('banners').updateMany({ store: { $in: ['agro', null] }, title: { $in: OLD } }, { $set: { title: 'Kurinji Roots Agro' } });
+    if (OLD.includes(await Setting.get('store_name', 'agro'))) await Setting.set('store_name', 'Kurinji Agro', 'agro');
+    await col('banners').updateMany({ store: { $in: ['agro', null] }, title: { $in: OLD } }, { $set: { title: 'Kurinji Agro' } });
     await Setting.set('agro_named_kurinji', '1');
+  }
+
+  // Kurinji Agro is a business of its own, not part of Kurinji Roots (asked for on 24 Dec 2026: "In
+  // agro remove all kurinjiroots links and text"): its earlier name "Kurinji Roots Agro" becomes
+  // "Kurinji Agro" wherever it was saved, in its settings (its name, its title and description in
+  // Google…) and on its home banners. Another shop's settings ("<shop>:<key>") are left alone. Runs once.
+  if (!(await Setting.get('agro_named_kurinji_agro'))) {
+    const OLD_NAME = 'Kurinji Roots Agro';
+    const renamed = (text) => text.split(OLD_NAME).join('Kurinji Agro');
+    const settings = (await col('settings').find({ value: { $regex: OLD_NAME } }).toArray()).filter((row) => typeof row._id === 'string' && !row._id.includes(':'));
+    for (const row of settings) await col('settings').updateOne({ _id: row._id }, { $set: { value: renamed(row.value) } });
+    const TEXTS = ['badge', 'title', 'text', 'points', 'button_text', 'button2_text'];
+    const banners = await col('banners').find({ store: { $in: ['agro', null] }, $or: TEXTS.map((field) => ({ [field]: { $regex: OLD_NAME } })) }).toArray();
+    for (const banner of banners) {
+      const texts = TEXTS.filter((field) => typeof banner[field] === 'string').map((field) => [field, renamed(banner[field])]);
+      await col('banners').updateOne({ _id: banner._id }, { $set: Object.fromEntries(texts) });
+    }
+    if (settings.length || banners.length) console.log(`Kurinji Agro: its name put in place of "${OLD_NAME}" in ${settings.length} setting(s) and ${banners.length} banner(s)`);
+    await Setting.set('agro_named_kurinji_agro', '1');
   }
 
   // Orders placed while checkout saved no currency (a bug, fixed 2 Dec 2026) get the store's. Their
@@ -174,7 +193,7 @@ module.exports = async function bootstrap() {
   if (!(await Setting.get('agro_sample_refreshed'))) {
     const { updated, added } = SHOPS.includes('agro') ? await refreshAgroSample() : {};
     const slides = SHOPS.includes('agro') ? await refreshAgroBanners() : 0;
-    if (updated || added || slides) console.log(`Kurinji Roots Agro: ${updated} sample products updated, ${added} added, ${slides} banner slide(s) with photos`);
+    if (updated || added || slides) console.log(`Kurinji Agro: ${updated} sample products updated, ${added} added, ${slides} banner slide(s) with photos`);
     await Setting.set('agro_sample_refreshed', '1');
   }
 
@@ -186,11 +205,11 @@ module.exports = async function bootstrap() {
     const admin = email && await Admin.findByEmail(email);
     const login = admin && !(await Seller.findByEmail(email))
       ? { email, hash: admin.password_hash }
-      : { email: 'shop@kurinjiroots.com', hash: bcrypt.hashSync(crypto.randomBytes(24).toString('hex'), 12) };
+      : { email: 'shop@kurinjiagro.com', hash: bcrypt.hashSync(crypto.randomBytes(24).toString('hex'), 12) };
     if (await Seller.findByEmail(login.email)) {
       console.warn('Seller panel: no house account made, as a seller already uses ' + login.email);
     } else {
-      const name = (await Setting.get('store_name', SHOP || 'hills')) || 'Kurinji Roots';
+      const name = (await Setting.get('store_name', SHOP || HOME)) || 'Kurinji Agro';
       await Seller.create({ name, contact_name: '', email: login.email, commission_rate: 0, approval: 'approved', house: true }, login.hash);
       console.log('Seller panel: house account made for the shop’s own products, signing in as ' + login.email);
     }

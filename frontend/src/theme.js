@@ -12,8 +12,7 @@ export const shadows = {
 
 export const ease = 'cubic-bezier(.2,.7,.2,1)';
 
-// Headings use the shop's display face (Agro's shop: Poppins, its panels: a rounded
-// sans-serif, Kurinji Roots: a soft serif)
+// Headings use the shop's display face (the shop: Poppins, its panels: a rounded sans-serif)
 export const displayFont = brand.fonts.display;
 
 export const theme = createTheme({
@@ -235,7 +234,7 @@ export const adminTheme = createTheme(theme, {
 });
 
 // Shared look for the bordered white panels used across the site
-// (Kurinji Roots' boutique look keeps them flat: a hairline, no shadow)
+// (the boutique look keeps them flat: a hairline, no shadow)
 // (the admin and seller panels: rounder, with their own soft shadow)
 export const panel = brand.panel
   ? { border: 1, borderColor: 'divider', borderRadius: admin.radius, bgcolor: 'background.paper', boxShadow: admin.shadow }

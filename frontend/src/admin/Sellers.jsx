@@ -206,7 +206,7 @@ export function SellerList() {
       )} />
       <Alert severity="info" sx={{ mb: 2.5 }}>
         Only you open seller accounts: add one here and give the seller its email and password. Sellers sign in at <Link href={siteUrl('seller')} target="_blank" rel="noreferrer"><b>{siteUrl('seller').replace(/^https?:\/\//, '')}</b></Link>,
-        add and edit their products and choose the shop each is sold in, Agro or Hills; a product shows there once you approve it under that shop&rsquo;s Products.
+        and add and edit their products; a product shows in the shop once you approve it under Products.
         The shop&rsquo;s own products are added there too, with <b>the shop&rsquo;s own account</b>.
       </Alert>
       {waiting > 0 && <Alert severity="warning" sx={{ mb: 2.5 }} data-sellers-waiting>{waiting} seller{waiting === 1 ? '' : 's'} applied before signing up was closed and {waiting === 1 ? 'is' : 'are'} waiting for your answer.</Alert>}

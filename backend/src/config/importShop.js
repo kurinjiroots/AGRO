@@ -258,7 +258,7 @@ async function importShop({ uri = process.env.MONGODB_URI, from = process.env.IM
       for (const doc of docs) if (doc.made_from !== undefined) delete doc.made_from;
       if (name === 'sellers') {
         const storeName = (mine.settings || []).find((row) => row._id === (shop === 'agro' ? 'store_name' : `${shop}:store_name`));
-        for (const doc of docs) if (doc.name === null) doc.name = (storeName && storeName.value) || (shop === 'agro' ? 'Kurinji Roots Agro' : 'Kurinji Roots');
+        for (const doc of docs) if (doc.name === null) doc.name = (storeName && storeName.value) || (shop === 'agro' ? 'Kurinji Agro' : shop);
       }
       for (let i = 0; i < docs.length; i += 1000) await target.collection(name).insertMany(docs.slice(i, i + 1000), { ordered: true });
       made[name] = docs.length;

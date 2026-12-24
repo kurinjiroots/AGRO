@@ -33,7 +33,6 @@ import { shopCopy } from '../site.js';
 import { brand } from '../brand.js';
 import { photoProps } from '../utils/photos.js';
 
-const hills = brand.mark === 'hills';
 const AUTOPLAY_MS = 6500;
 // A section as wide as the screen, out of the page's centred column
 const fullWidth = { width: '100vw', ml: 'calc(50% - 50vw)' };
@@ -64,7 +63,7 @@ function SectionTitle({ eyebrow, title, action }) {
     <Stack direction="row" sx={{ alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, mb: { xs: 2.5, md: 3.5 } }}>
       <Box>
         {eyebrow && <Typography sx={{ color: 'secondary.dark', fontWeight: 700, fontSize: '.74rem', letterSpacing: '.2em', textTransform: 'uppercase', mb: 0.75 }}>{eyebrow}</Typography>}
-        <Typography component="h2" sx={{ fontFamily: displayFont, fontWeight: hills ? 600 : 800, fontSize: { xs: '1.7rem', md: '2.3rem' }, lineHeight: 1.1, letterSpacing: '-.01em' }}>{title}</Typography>
+        <Typography component="h2" sx={{ fontFamily: displayFont, fontWeight: 800, fontSize: { xs: '1.7rem', md: '2.3rem' }, lineHeight: 1.1, letterSpacing: '-.01em' }}>{title}</Typography>
       </Box>
       {action && (
         <Button component={RouterLink} to={action.to} endIcon={<ArrowForwardIcon />} sx={{ flexShrink: 0, fontWeight: 700, display: { xs: 'none', sm: 'inline-flex' } }}>{action.label}</Button>
@@ -91,7 +90,7 @@ export function Hero({ banners, settings, photos }) {
   const words = (light) => (
     <Box key={`words-${slide.id}`} sx={{ animation: `fadeUp .7s ${ease} both`, maxWidth: 560 }}>
       {slide.badge && <Typography sx={{ color: light ? brand.secondary.light : 'secondary.dark', fontWeight: 700, fontSize: '.78rem', letterSpacing: '.22em', textTransform: 'uppercase', mb: 2 }}>{slide.badge}</Typography>}
-      <Typography component="h1" sx={{ fontFamily: displayFont, fontWeight: hills ? 600 : 800, fontSize: 'clamp(2.3rem, 1.5rem + 3vw, 4rem)', lineHeight: 1.04, letterSpacing: '-.02em', color: light ? '#fff' : 'text.primary', mb: 2, overflowWrap: 'anywhere' }}>
+      <Typography component="h1" sx={{ fontFamily: displayFont, fontWeight: 800, fontSize: 'clamp(2.3rem, 1.5rem + 3vw, 4rem)', lineHeight: 1.04, letterSpacing: '-.02em', color: light ? '#fff' : 'text.primary', mb: 2, overflowWrap: 'anywhere' }}>
         {slide.title || settings.store_name}
       </Typography>
       {slide.text && <Typography sx={{ fontSize: { xs: '1.02rem', md: '1.15rem' }, lineHeight: 1.65, color: light ? 'rgba(255,255,255,.88)' : 'text.secondary', mb: 2.5 }}>{slide.text}</Typography>}
@@ -171,7 +170,7 @@ export function Hero({ banners, settings, photos }) {
           }}>
             <Box>
               {slide.badge && <Typography sx={{ color: brand.secondary.light, fontWeight: 700, fontSize: '.72rem', letterSpacing: '.22em', textTransform: 'uppercase', mb: 0.75 }}>{slide.badge}</Typography>}
-              <Typography component="h1" sx={{ fontFamily: displayFont, fontWeight: hills ? 600 : 800, fontSize: { xs: '1.65rem', md: '2rem', lg: '2.35rem' }, lineHeight: 1.1, color: '#fff', overflowWrap: 'anywhere' }}>
+              <Typography component="h1" sx={{ fontFamily: displayFont, fontWeight: 800, fontSize: { xs: '1.65rem', md: '2rem', lg: '2.35rem' }, lineHeight: 1.1, color: '#fff', overflowWrap: 'anywhere' }}>
                 {slide.title || settings.store_name}
               </Typography>
               {slide.text && <Typography sx={{ mt: 0.75, fontSize: { xs: '.95rem', lg: '1rem' }, lineHeight: 1.6, color: 'rgba(255,255,255,.82)' }}>{slide.text}</Typography>}
@@ -230,7 +229,7 @@ export function Hero({ banners, settings, photos }) {
 function Promises({ settings, money }) {
   const items = [
     [LocalShippingOutlinedIcon, 'Free delivery', settings.free_shipping_over > 0 ? `On orders over ${money(settings.free_shipping_over)}` : 'Packed and sent with care'],
-    [VerifiedOutlinedIcon, hills ? 'Pure & natural' : 'Genuine products', shopCopy.quality],
+    [VerifiedOutlinedIcon, 'Genuine products', shopCopy.quality],
     [LockOutlinedIcon, 'Secure payment', 'UPI, cards & net banking'],
     [SupportAgentOutlinedIcon, 'Real support', 'Talk to us any time'],
   ];
@@ -306,8 +305,8 @@ function OfferBand({ settings, money }) {
       <Box aria-hidden sx={{ position: 'absolute', right: -80, top: -120, width: 380, height: 380, borderRadius: '50%', background: `radial-gradient(circle, rgba(${brand.rgb.primaryLight},.35), transparent 65%)` }} />
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} sx={{ position: 'relative', maxWidth: 1200, mx: 'auto', px: { xs: 2.5, md: 3 }, py: { xs: 5, md: 6 }, alignItems: { md: 'center' }, justifyContent: 'space-between' }}>
         <Box>
-          <Typography sx={{ color: brand.secondary.light, fontWeight: 700, fontSize: '.76rem', letterSpacing: '.22em', textTransform: 'uppercase', mb: 1 }}>{hills ? 'From our hills to your home' : 'For every season'}</Typography>
-          <Typography sx={{ fontFamily: displayFont, fontWeight: hills ? 600 : 800, fontSize: { xs: '1.7rem', md: '2.3rem' }, lineHeight: 1.15 }}>
+          <Typography sx={{ color: brand.secondary.light, fontWeight: 700, fontSize: '.76rem', letterSpacing: '.22em', textTransform: 'uppercase', mb: 1 }}>For every season</Typography>
+          <Typography sx={{ fontFamily: displayFont, fontWeight: 800, fontSize: { xs: '1.7rem', md: '2.3rem' }, lineHeight: 1.15 }}>
             {settings.free_shipping_over > 0 ? `Free delivery on orders over ${money(settings.free_shipping_over)}` : 'Delivered to your door, across India'}
           </Typography>
         </Box>
@@ -368,9 +367,7 @@ function ProductCollage({ images }) {
   );
 }
 
-const PILLARS = hills
-  ? [['Small growers', 'Bought straight from the families who grow it.'], ['Picked by hand', 'Gathered in season, a little at a time.'], ['Packed fresh', 'Sent in small batches, at its best.']]
-  : [['Genuine brands', 'Bought from makers and authorised dealers.'], ['Right for the season', 'Seeds, inputs and tools growers need.'], ['To your door', 'Packed safely and delivered.']];
+const PILLARS = [['Genuine brands', 'Bought from makers and authorised dealers.'], ['Right for the season', 'Seeds, inputs and tools growers need.'], ['To your door', 'Packed safely and delivered.']];
 function Story({ settings, images }) {
   const { story } = shopCopy;
   const named = (text) => text.replaceAll('{name}', settings.store_name);
@@ -382,8 +379,8 @@ function Story({ settings, images }) {
           : <Box sx={{ position: 'relative', aspectRatio: { xs: '4 / 3', md: '1 / 1' }, maxWidth: { md: 520 }, borderRadius: 5, overflow: 'hidden', background: brand.banner }} />}
       </Reveal>
       <Box>
-        <Typography sx={{ color: 'secondary.dark', fontWeight: 700, fontSize: '.74rem', letterSpacing: '.2em', textTransform: 'uppercase', mb: 1 }}>{hills ? 'Our roots' : 'Why us'}</Typography>
-        <Typography component="h2" sx={{ fontFamily: displayFont, fontWeight: hills ? 600 : 800, fontSize: { xs: '1.8rem', md: '2.4rem' }, lineHeight: 1.12, mb: 2 }}>
+        <Typography sx={{ color: 'secondary.dark', fontWeight: 700, fontSize: '.74rem', letterSpacing: '.2em', textTransform: 'uppercase', mb: 1 }}>Why us</Typography>
+        <Typography component="h2" sx={{ fontFamily: displayFont, fontWeight: 800, fontSize: { xs: '1.8rem', md: '2.4rem' }, lineHeight: 1.12, mb: 2 }}>
           {story ? named(story.intro).replace(/\.$/, '') : 'Everything your farm needs, in one place'}
         </Typography>
         {/* The shop's story in its own words (site.js), as on the About page */}

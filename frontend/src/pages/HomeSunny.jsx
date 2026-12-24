@@ -2,7 +2,7 @@
 // shop): a soft mint banner with the photo in a rounded blob and little cards floating on it, a
 // card for each of seeds, tools and chemicals, the farmers' favourites, what to sow this season, an
 // orange band to ask for advice, new arrivals and buyers' reviews. Finished banner designs (Admin ›
-// Home banners) are shown whole, as on Kurinji Roots'.
+// Home banners) are shown whole.
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link as RouterLink } from 'react-router';

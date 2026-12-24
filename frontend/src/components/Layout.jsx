@@ -133,7 +133,7 @@ const pillSx = (active, open) => ({
   color: active ? '#fff' : open ? 'primary.dark' : 'text.primary', bgcolor: active ? 'primary.main' : open ? brand.mint : brand.field, '& .MuiButton-endIcon': { ml: 0.25 },
   '&:hover': { bgcolor: active ? 'primary.dark' : brand.mint, color: active ? '#fff' : 'primary.dark', transform: 'none' },
 });
-// A link of the menu bar: a pill in the Agro shop, an underlined word in Kurinji Roots
+// A link of the menu bar: a pill in the sunny look, else an underlined word
 const barLinkSx = (active, open) => (sunny ? pillSx(active, open) : {
   color: active || open ? brand.nav.active : brand.nav.text, px: 1.75, py: 1.5, borderRadius: 0, whiteSpace: 'nowrap', flexShrink: 0, position: 'relative',
   fontSize: '.88rem', fontWeight: 600, letterSpacing: '.02em',

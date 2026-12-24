@@ -174,7 +174,7 @@ function StoreSwitcher({ admin }) {
 function Brand({ name, compact, light = true }) {
   return (
     <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', minWidth: 0 }}>
-      <LogoMark size={38} art={LOGO_MARKS[STORE] || LOGO_MARKS.hills} label={name} />
+      <LogoMark size={38} art={LOGO_MARKS[STORE] || LOGO_MARKS.agro} label={name} />
       {!compact && (
         <Box sx={{ minWidth: 0 }}>
           <Typography noWrap sx={{ fontFamily: displayFont, fontWeight: 700, fontSize: '.98rem', lineHeight: 1.25, color: light ? '#fff' : look.ink }}>{name}</Typography>
@@ -206,7 +206,7 @@ function Login() {
   }
 
   return (
-    <SignInShell art={LOGO_MARKS[STORE] || LOGO_MARKS.hills} name={storeName} role="Admin panel" onSubmit={submit}
+    <SignInShell art={LOGO_MARKS[STORE] || LOGO_MARKS.agro} name={storeName} role="Admin panel" onSubmit={submit}
       headline="Run the whole shop from one place."
       points={['Orders, shipping and invoices', 'Products, stock and offers', 'Sales, customers and accounts']}
       footnote={`For the ${storeName || storeLabel(STORE)} team only.`}

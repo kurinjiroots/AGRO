@@ -200,7 +200,7 @@ function SearchPreview({ name, url, title, description }) {
     <Box data-search-preview sx={{ p: 2.25, border: 1, borderColor: 'divider', borderRadius: 2.5, bgcolor: '#fff' }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1 }}>
         <Box sx={{ width: 28, height: 28, borderRadius: '50%', border: '1px solid #dadce0', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-          <LogoMark size={17} art={LOGO_MARKS[currentStore()] || LOGO_MARKS.hills} label="" />
+          <LogoMark size={17} art={LOGO_MARKS[currentStore()] || LOGO_MARKS.agro} label="" />
         </Box>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ ...plain, fontSize: 14, color: '#202124', lineHeight: 1.35 }} noWrap>{name}</Typography>

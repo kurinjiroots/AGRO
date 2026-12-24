@@ -633,7 +633,7 @@ async function run() {
   check('a GSTIN that is not 15 characters is refused', r.status === 422 && !!r.json.errors.gstin, r.status);
   r = await call('admin', 'PUT', '/api/admin/settings', { ...invoiceSettings, ...sameMoney, fssai: '1234' }, HILLS);
   check('an FSSAI number that is not 14 digits is refused', r.status === 422 && !!r.json.errors.fssai, r.status);
-  const LEGAL_NAME = 'Kurinji Roots Agro Private Limited';
+  const LEGAL_NAME = 'Kurinji Agro Private Limited';
   r = await call('admin', 'PUT', '/api/admin/settings', { ...invoiceSettings, ...sameMoney, legal_name: LEGAL_NAME, store_address: '1 Main Road\nGudalur 643212', gstin: '33abcde1234f1z5', fssai: '1234 5678 9012 34', store_state: 'Tamil Nadu', invoice_prefix: 'krh' }, HILLS);
   const savedInvoiceSettings = (await call('admin', 'GET', '/api/admin/settings', undefined, HILLS)).json;
   check('the business details for invoices are saved, the GSTIN and FSSAI number tidied', r.status === 200 && savedInvoiceSettings.legal_name === LEGAL_NAME
@@ -2351,8 +2351,8 @@ async function run() {
 
   // ---- Contact details ----
   r = await call('agro', 'GET', '/api/store');
-  check("without contact details anywhere, the business's own are shown", r.json.settings.contact_phone === '8682995445'
-    && r.json.settings.contact_email === 'info@kurinjiroots.com' && r.json.settings.sales_email === 'sales@kurinjiroots.com', JSON.stringify([r.json.settings.contact_phone, r.json.settings.contact_email, r.json.settings.sales_email]));
+  check("without contact details anywhere, the business's own are shown", r.json.settings.contact_phone === '9047548385'
+    && r.json.settings.contact_email === 'info@kurinjiagro.com' && r.json.settings.sales_email === 'sales@kurinjiagro.com', JSON.stringify([r.json.settings.contact_phone, r.json.settings.contact_email, r.json.settings.sales_email]));
 
   // ---- WhatsApp chat number ----
   const hillsSettingsNow = (await call('admin', 'GET', '/api/admin/settings', undefined, HILLS)).json;
@@ -3557,12 +3557,16 @@ async function checkLiveStart() {
     // A database from before the rename: the Agro shop and a banner still carry the old name
     await col('settings').insertOne({ _id: 'store_name', value: 'Agrinanban' });
     await col('banners').insertOne({ id: 9001, store: 'agro', title: 'Agrinanban', active: 1, sort: 0 });
+    // …and from before Kurinji Agro was a business of its own: its earlier name in its Google title,
+    // on a banner, and in a setting of another shop (left alone)
+    await col('settings').insertMany([{ _id: 'seo_title', value: 'Kurinji Roots Agro – Seeds, Farm Supplies and Tools' }, { _id: 'hills:seo_description', value: 'Also see Kurinji Roots Agro' }]);
+    await col('banners').insertOne({ id: 9002, store: 'agro', title: 'Seeds', text: 'Shop at Kurinji Roots Agro today', active: 1, sort: 1 });
     // Invoice details from when both shops shared them
     await col('settings').insertOne({ _id: 'gstin', value: '33ABCDE1234F1Z5' });
     await bootstrap();
     const houseAccount = await col('sellers').findOne({ house: 1 });
     check('the live server gets the house seller account, signing in with the admin email and password', !!houseAccount && houseAccount.email === 'live-admin@example.test'
-      && require('bcryptjs').compareSync('live-admin-password', houseAccount.password_hash) && houseAccount.approval === 'approved' && houseAccount.active === 1 && houseAccount.name === 'Kurinji Roots',
+      && require('bcryptjs').compareSync('live-admin-password', houseAccount.password_hash) && houseAccount.approval === 'approved' && houseAccount.active === 1 && houseAccount.name === 'Kurinji Agro',
       JSON.stringify(houseAccount && { email: houseAccount.email, name: houseAccount.name }));
     const agroName = (await col('settings').findOne({ _id: 'store_name' })).value;
     const bannerTitle = (await col('banners').findOne({ id: 9001 })).title;
@@ -3581,7 +3585,10 @@ async function checkLiveStart() {
     check('settings both shops shared before carry on in each', hillsOwn.gstin === '33ABCDE1234F1Z5' && agroOwn.gstin === '33ABCDE1234F1Z5', JSON.stringify([hillsOwn.gstin, agroOwn.gstin]));
     await Setting.set('gstin', '29ABCDE1234F1Z5', 'agro');
     check('…and are then each shop\'s own', (await Setting.all('hills')).gstin === '33ABCDE1234F1Z5' && (await Setting.all('agro')).gstin === '29ABCDE1234F1Z5');
-    check('the old name Agrinanban becomes Kurinji Roots Agro', agroName === 'Kurinji Roots Agro' && bannerTitle === 'Kurinji Roots Agro', `${agroName} / ${bannerTitle}`);
+    check('the old name Agrinanban becomes Kurinji Agro', agroName === 'Kurinji Agro' && bannerTitle === 'Kurinji Agro', `${agroName} / ${bannerTitle}`);
+    const renamed = [(await col('settings').findOne({ _id: 'seo_title' })).value, (await col('banners').findOne({ id: 9002 })).text, (await col('settings').findOne({ _id: 'hills:seo_description' })).value];
+    check('the earlier name "Kurinji Roots Agro" becomes Kurinji Agro in the Agro shop\'s settings and banners, and another shop\'s settings are left alone',
+      renamed[0] === 'Kurinji Agro – Seeds, Farm Supplies and Tools' && renamed[1] === 'Shop at Kurinji Agro today' && renamed[2] === 'Also see Kurinji Roots Agro', JSON.stringify(renamed));
     const [hills, agro] = await counts();
     check('the live server starts both shops with no products (they are added in the seller panel)', hills === 0 && agro === 0, `hills ${hills}, agro ${agro}`);
     const slidesOf = () => col('banners').find({ store: 'hills' }).sort({ sort: 1 }).toArray();
@@ -3628,7 +3635,7 @@ async function checkAgroRefresh() {
         store: 'agro', images: [], image: null, created_at: '2026-12-01 16:10:52',
       });
     }
-    await col('banners').insertOne({ id: await nextId('banners'), store: 'agro', sort: 0, active: 1, image: '', badge: 'Trusted farm supplies', title: 'Kurinji Roots Agro',
+    await col('banners').insertOne({ id: await nextId('banners'), store: 'agro', sort: 0, active: 1, image: '', badge: 'Trusted farm supplies', title: 'Kurinji Agro',
       text: 'Quality seeds, fertilizers and farm supplies delivered to your door.', points: 'Fast delivery to your door\nSeeds, fertilizers, tools and feed in one place\nSecure card payment and order tracking',
       button_text: 'Shop all products', button_link: '/shop', button2_text: '', button2_link: '' });
     await bootstrap();
@@ -3649,7 +3656,7 @@ async function checkAgroRefresh() {
     check('an Agro product the admin edited is left as it was', shears.description === 'Our own shears, as the admin described them.' && shears.image === null && shears.price === 7900);
     check('a product without an HSN code is given its kind\'s when the server starts; a typed one is kept', shears.hsn === '820150' && neemCake.hsn === '2306', `${shears.hsn} ${neemCake.hsn}`);
     const slides = await col('banners').find({ store: 'agro' }).sort({ sort: 1 }).toArray();
-    check('the first Agro banner gets its photo, and a second slide follows', slides.length === 2 && !!slides[0].image && slides[0].title === 'Kurinji Roots Agro'
+    check('the first Agro banner gets its photo, and a second slide follows', slides.length === 2 && !!slides[0].image && slides[0].title === 'Kurinji Agro'
       && slides[0].button2_link === '/shop?category=seeds' && slides[1].title === 'Drip irrigation made simple' && !!slides[1].image, JSON.stringify(slides.map((b) => [b.title, b.image])));
 
     await bootstrap();
@@ -3814,12 +3821,12 @@ async function checkMailServer() {
     check("the items of an order in its emails start with each product's photo, an empty tile for one without; totals have none",
       photoRows.includes('<img src="https://kurinjiroots.com/uploads/a1.jpg" width="64" alt="Wild Hill Honey"') && (photoRows.match(/<img /g) || []).length === 1
       && (photoRows.match(/<td width="76"/g) || []).length === 2 && !plainRows.includes('<img') && !plainRows.includes('width="76"'), photoRows.slice(0, 300));
-    const agroHtml = L.render({ store: 'agro', shop: 'Kurinji Roots Agro', parts: [] }).html;
+    const agroHtml = L.render({ store: 'agro', shop: 'Kurinji Agro', parts: [] }).html;
     const logoOf = (page) => (page.match(/<img src="([^"]+\/email-logo\.png)"[^>]*alt="([^"]*)"/) || []).slice(1).join(' ');
     check("each shop's emails open with its full logo from its own site, its name in its place while pictures are off",
       logoOf(html) === `${URLS.hills}/email-logo.png Kurinji Roots`
-      && logoOf(agroHtml) === `${URLS.agro}/email-logo.png Kurinji Roots Agro`
-      && ['hills', 'agro'].every((shop) => fs.existsSync(path.join(__dirname, '..', '..', 'frontend', 'public', shop, 'email-logo.png'))), `${logoOf(html)} | ${logoOf(agroHtml)}`);
+      && logoOf(agroHtml) === `${URLS.agro}/email-logo.png Kurinji Agro`
+      && fs.existsSync(path.join(__dirname, '..', '..', 'frontend', 'public', 'agro', 'email-logo.png')), `${logoOf(html)} | ${logoOf(agroHtml)}`);
     let refused = '';
     try { await mail.send({ to: 'nobody@example.test', subject: 'x', html: 'x', text: 'x' }); } catch (err) { refused = err.message; }
     check("an address the mail server refuses is reported with the server's reason", /refused the address nobody@example\.test: 550/.test(refused), refused);
@@ -3850,7 +3857,7 @@ async function checkMailServer() {
     await mail.send({ to: 'buyer@example.test', subject: 'Welcome', html: 'x', text: 'x', fromName: 'Kurinji Roots', sender: 'offers', store: 'hills' });
     check("a shop with a mailbox of its own signs in to it and sends from it (welcomes and offers too, until it has an offers one)", hillsSent.from === 'hills-orders@example.test'
       && hillsFrom.includes('<hills-orders@example.test>') && logins.slice(-2).join() === 'hills-orders@example.test,hills-orders@example.test' && fromLine().includes('<hills-orders@example.test>'), `${logins.slice(-2).join()} ${hillsFrom}`);
-    await mail.send({ to: 'buyer@example.test', subject: 'Order confirmed', html: 'x', text: 'x', fromName: 'Kurinji Roots Agro', store: 'agro' });
+    await mail.send({ to: 'buyer@example.test', subject: 'Order confirmed', html: 'x', text: 'x', fromName: 'Kurinji Agro', store: 'agro' });
     check('…while the other shop keeps sending from the shared mailboxes', logins[logins.length - 1] === 'orders@example.test' && fromLine().includes('<orders@example.test>'), fromLine());
     check('the admin panel is told whose mailboxes each shop sends from', mail.status('hills').shopOwn && mail.status('hills').from === 'hills-orders@example.test'
       && !mail.status('agro').shopOwn && mail.status('agro').ownNames.includes('AGRO_SMTP_USER'), JSON.stringify(mail.status('agro')));
@@ -4019,9 +4026,19 @@ function checkSetEnv() {
   check('…and writes only the settings it is meant for', result.status === 1 && require('dotenv').parse(fs.readFileSync(file)).SESSION_SECRET === undefined, result.stderr.trim());
 }
 
+// This project builds only the Agro shop's site (frontend/dist/agro). The second shop the checks run
+// beside it (hills) is sent its pages from a copy of Agro's built page, made here and removed at the end.
+const STAND_IN = path.join(DIST, 'hills');
+const standIn = !fs.existsSync(path.join(STAND_IN, 'index.html')) && fs.existsSync(path.join(DIST, 'agro', 'index.html'));
+if (standIn) {
+  fs.mkdirSync(STAND_IN, { recursive: true });
+  fs.copyFileSync(path.join(DIST, 'agro', 'index.html'), path.join(STAND_IN, 'index.html'));
+}
+
 run()
   .catch((err) => { console.error(err); failures++; })
   .finally(async () => {
+    if (standIn) fs.rmSync(STAND_IN, { recursive: true, force: true });
     if (server && server.exitCode === null) {
       await new Promise((resolve) => { server.on('exit', resolve); server.kill(); });
     }

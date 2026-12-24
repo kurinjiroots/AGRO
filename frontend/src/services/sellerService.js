@@ -16,7 +16,7 @@ export const resetPassword = (token, password) => post('/seller/reset-password',
 // Where the seller's parcels are picked up from: { pickup_pincode, pickup_city, pickup_state }
 export const setPickup = (pickup) => put('/seller/pickup', pickup);
 // Every place the seller's parcels are picked up from: { points, editable }. The house account looks
-// after the shop's points: `store` (hills or agro) picks the shop; without it, both shops' points.
+// after the shop's points: `store` picks the shop; without it, every shop's points.
 export const listPickups = (store) => get(`/seller/pickups${queryOf({ store })}`);
 // values: { name, address, pincode, city, state, is_default } (and `location`, the name in
 // Shiprocket, for the shop's points)

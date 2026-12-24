@@ -202,7 +202,7 @@ async function run() {
   startServer({});
   await waitFor(shopUp('hills'), 'one app, filled');
   let r = await call('agro', 'GET', '/api/store');
-  check('one app for both shops: the Agro shop answers at kurinjiagro.com', r.status === 200 && r.json.settings.store_name === 'Kurinji Roots Agro'
+  check('one app for both shops: the Agro shop answers at kurinjiagro.com', r.status === 200 && r.json.settings.store_name === 'Kurinji Agro'
     && HOSTS.agro === 'kurinjiagro.com', `${r.status} ${HOSTS.agro}`);
   check('…and agro.kurinjiroots.com is none of the sites any more', siteForHost(OLD_AGRO) === null && siteForHost(`www.${OLD_AGRO}`) === null
     && siteForHost('agro.kurinjiroots.localhost') === null, String(siteForHost(OLD_AGRO)));
@@ -314,12 +314,12 @@ async function run() {
     await logins(shopDb.agro, 'sellers') === 'agro-house@example.test[agro] agro-seller@example.test[agro] both-seller@example.test[agro] sales@agrinanban.com', await logins(shopDb.agro, 'sellers'));
   const agroHouse = await shopDb.agro.collection('sellers').findOne({ email: 'sales@agrinanban.com' });
   check('…sales@agrinanban.com starting with the password sales@kurinjiroots.com has, named after Agro', agroHouse.password_hash === salesHash && agroHouse.house === 1
-    && !agroHouse.stores && agroHouse.name === 'Kurinji Roots Agro', JSON.stringify({ name: agroHouse.name, stores: agroHouse.stores }));
+    && !agroHouse.stores && agroHouse.name === 'Kurinji Agro', JSON.stringify({ name: agroHouse.name, stores: agroHouse.stores }));
   check('…the payouts of its own seller, and the pickup point of the seller of both', await shopDb.agro.collection('seller_payouts').countDocuments() === 1
     && await shopDb.agro.collection('pickups').countDocuments({ seller_id: { $ne: null } }) === 1);
 
   r = await call('agro', 'GET', '/api/store');
-  check('kurinjiagro.com is the Agro shop', r.json.settings.store_name === 'Kurinji Roots Agro');
+  check('kurinjiagro.com is the Agro shop', r.json.settings.store_name === 'Kurinji Agro');
   r = await call('agro', 'GET', '/api/products');
   check('…listing its own products', Array.isArray(r.json) && r.json.length > 0 && r.json.every((p) => p.store === 'agro'));
   r = await call('admin', 'POST', '/api/admin/login', { email: 'admin@agrinanban.com', password: MAIN_PASSWORD });

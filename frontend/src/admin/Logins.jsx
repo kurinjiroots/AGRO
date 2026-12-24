@@ -172,7 +172,7 @@ export default function Logins() {
     <>
       <PageHeader title="Logins" subtitle={single
         ? `Who can sign in to ${storeLabel(stores[0])}. It is run on its own, with its own logins, sellers and data.`
-        : 'Who can sign in to each shop. Agro and Kurinji Roots are run separately, so each can have logins that see only that shop.'} />
+        : 'Who can sign in to each shop, each with logins that see only that shop.'} />
       {error && <ErrorAlert>{error}</ErrorAlert>}
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       {['admin', 'seller'].map((panel) => (

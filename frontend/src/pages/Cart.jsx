@@ -23,7 +23,7 @@ import CartChanges from '../components/CartChanges.jsx';
 import { displayFont, panel } from '../theme.js';
 import { brand } from '../brand.js';
 
-// Kurinji Roots' boutique look (brand.js): open rows divided by hairlines, tall thumbnails
+// The boutique look (brand.js style 'boutique'): open rows divided by hairlines, tall thumbnails
 const boutique = brand.style === 'boutique';
 
 // Two columns on desktop (content + summary that stays in view), stacked on phones

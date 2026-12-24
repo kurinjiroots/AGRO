@@ -1,4 +1,4 @@
-# Sample product photos (Kurinji Roots and Kurinji Roots Agro)
+# Sample product photos
 
 Photos for the Kurinji Roots sample range (`src/config/seed.js`), which a new install gets while
 developing (the live shop sells its own range). On its first start, the server copies each photo
@@ -31,7 +31,7 @@ domain or under CC0, so they can be used commercially without credit. Where they
 
 No free photo of nutmeg powder or cardamom powder was found, so those two show the whole spice.
 
-## Kurinji Roots Agro (agro/)
+## Kurinji Agro (agro/)
 
 The photos of the Agro range in `src/config/seed.js` (4:5, named like the products), and two
 1920 × 800 banner photos for the Agro home page. A new install gets them with the range; a shop that

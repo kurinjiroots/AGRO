@@ -22,7 +22,7 @@ const PROVIDER = (process.env.PAYMENT_PROVIDER || 'mock').trim().toLowerCase();
 // Each shop can have a Razorpay account of its own (asked for on 10 Dec 2026: "need to maintain
 // separate payment gateway and shipping for agro"): its keys under the same names with the shop in
 // front, AGRO_RAZORPAY_TEST_KEY_ID, AGRO_RAZORPAY_TEST_KEY_SECRET, AGRO_RAZORPAY_LIVE_KEY_ID and
-// AGRO_RAZORPAY_LIVE_KEY_SECRET for the Agro shop (HILLS_… for Kurinji Roots). Once a shop has any
+// AGRO_RAZORPAY_LIVE_KEY_SECRET for the Agro shop. Once a shop has any
 // key of its own it only ever uses its own, so its money never goes to the other account; a shop
 // with none uses the keys above. Whose keys a payment is made with is its `account`: the shop's
 // ('agro', 'hills') or 'shared' (the keys above). An order remembers it, and is checked with them.

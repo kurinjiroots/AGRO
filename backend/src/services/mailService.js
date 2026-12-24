@@ -1,4 +1,4 @@
-// Sends email through the store's own mailbox over SMTP (Titan, for kurinjiroots.com), with no
+// Sends email through the store's own mailbox over SMTP (Titan, for kurinjiagro.com), with no
 // extra package: a small client for what sending one message needs (TLS, sign-in, the message).
 //
 // Two mailboxes send (the `sender` of a message): "orders" for everything about orders, and
@@ -8,10 +8,10 @@
 // backend/.env:
 //   SMTP_HOST             the mail server of both (smtp.titan.email when left out)
 //   SMTP_PORT             465: TLS from the start (Titan's "SSL" port, the default); 587: STARTTLS
-//   SMTP_USER             the orders mailbox it signs in as, e.g. orders@kurinjiroots.com
+//   SMTP_USER             the orders mailbox it signs in as, e.g. orders@kurinjiagro.com
 //   SMTP_PASSWORD         that mailbox's password
 //   MAIL_FROM             the address order emails come from (SMTP_USER when left out)
-//   SMTP_OFFERS_USER      the mailbox for registration and offer emails, e.g. hello@kurinjiroots.com
+//   SMTP_OFFERS_USER      the mailbox for registration and offer emails, e.g. hello@kurinjiagro.com
 //   SMTP_OFFERS_PASSWORD  that mailbox's password
 //   MAIL_OFFERS_FROM      the address they come from (SMTP_OFFERS_USER when left out)
 //   MAIL_MODE=log         nothing is sent: messages only go in the notifications log (tests, or
@@ -97,7 +97,7 @@ function encodeWords(value) {
   return words.map((word) => `=?UTF-8?B?${Buffer.from(word, 'utf8').toString('base64')}?=`).join('\r\n ');
 }
 
-// "Kurinji Roots" <orders@kurinjiroots.com>
+// "Kurinji Agro" <orders@kurinjiagro.com>
 function mailbox(name, address) {
   const shown = oneLine(name);
   if (!shown) return `<${address}>`;

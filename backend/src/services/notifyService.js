@@ -44,17 +44,17 @@ const EVENTS = [
 // The WhatsApp templates, to be created in WhatsApp Manager › Message templates with these names,
 // categories and bodies (language: English). A template may not start or end with a {{n}}.
 const TEMPLATES = [
-  { event: 'customer_welcome', name: 'welcome_customer', category: 'Utility', sample: ['Ravi', 'Kurinji Roots', 'https://kurinjiroots.com'],
+  { event: 'customer_welcome', name: 'welcome_customer', category: 'Utility', sample: ['Ravi', 'Kurinji Agro', 'https://kurinjiagro.com'],
     body: 'Hi {{1}}, welcome to {{2}}! Your account is ready. You can shop, track your orders and keep your addresses here: {{3}} We are glad to have you with us.' },
-  { event: 'order_confirmed', name: 'order_confirmed', category: 'Utility', sample: ['Ravi', 'AR12345PM001', 'Kurinji Roots', '₹1,250.00', 'https://kurinjiroots.com/order/abc'],
+  { event: 'order_confirmed', name: 'order_confirmed', category: 'Utility', sample: ['Ravi', 'AR12345PM001', 'Kurinji Agro', '₹1,250.00', 'https://kurinjiagro.com/order/abc'],
     body: 'Hi {{1}}, thank you for your order {{2}} at {{3}}. Amount paid: {{4}}. We will message you again when it is on its way. See your order here: {{5}} Thank you for shopping with us.' },
-  { event: 'order_shipped', name: 'order_shipped', category: 'Utility', sample: ['Ravi', 'AR12345PM001', 'Kurinji Roots', 'Delhivery', '1234567890', 'https://kurinjiroots.com/order/abc'],
+  { event: 'order_shipped', name: 'order_shipped', category: 'Utility', sample: ['Ravi', 'AR12345PM001', 'Kurinji Agro', 'Delhivery', '1234567890', 'https://kurinjiagro.com/order/abc'],
     body: 'Hi {{1}}, good news! Your order {{2}} from {{3}} is on its way with {{4}}. Tracking number: {{5}}. Follow it here: {{6}} Thank you for shopping with us.' },
-  { event: 'order_delivered', name: 'order_delivered', category: 'Utility', sample: ['Ravi', 'AR12345PM001', 'Kurinji Roots', 'https://kurinjiroots.com/order/abc'],
+  { event: 'order_delivered', name: 'order_delivered', category: 'Utility', sample: ['Ravi', 'AR12345PM001', 'Kurinji Agro', 'https://kurinjiagro.com/order/abc'],
     body: 'Hi {{1}}, your order {{2}} from {{3}} has been delivered. We hope you enjoy it. Tell us what you think here: {{4}} Thank you for shopping with us.' },
-  { event: 'order_cancelled', name: 'order_cancelled', category: 'Utility', sample: ['Ravi', 'AR12345PM001', 'Kurinji Roots', '8682995445'],
+  { event: 'order_cancelled', name: 'order_cancelled', category: 'Utility', sample: ['Ravi', 'AR12345PM001', 'Kurinji Agro', '9047548385'],
     body: 'Hi {{1}}, your order {{2}} from {{3}} has been cancelled. If you have any questions, call or WhatsApp us on {{4}}. We hope to see you again soon.' },
-  { event: 'offer', name: 'offer_message', category: 'Marketing', sample: ['Ravi', 'Our Diwali sale is on', 'Kurinji Roots', 'Get 20% off all spices this week. Use code DIWALI20 at checkout.', 'https://kurinjiroots.com'],
+  { event: 'offer', name: 'offer_message', category: 'Marketing', sample: ['Ravi', 'Our Diwali sale is on', 'Kurinji Agro', 'Get 20% off all seeds this week. Use code DIWALI20 at checkout.', 'https://kurinjiagro.com'],
     body: 'Hi {{1}}! {{2}} at {{3}}. {{4}} Shop now: {{5}} Happy shopping!' },
 ];
 const templateFor = (event) => TEMPLATES.find((t) => t.event === event).name;

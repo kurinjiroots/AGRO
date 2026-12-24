@@ -1,5 +1,4 @@
-// Builds the logos of Kurinji Roots (the KR monogram in an arch) and Kurinji Roots Agro (the KA
-// monogram in a hexagon) and every file made from them. Run it after changing anything below (the
+// Builds the logo of Kurinji Agro (the KA monogram in a hexagon) and every file made from it. Run it after changing anything below (the
 // name, the lines, the colours):
 //
 //   cd brand/source && npm install && npm run build
@@ -269,19 +268,18 @@ function iconPaths() {
     fs.writeFileSync(path.join(ROOT, 'frontend', 'src', 'components', `logoArt.${key}.js`), [
       `// ${SHOPS[key].title}'s logo (brand/${SHOPS[key].folder}/), as SVG for the site: the letters are`,
       '// outlines, so it looks the same everywhere without loading a font. Generated with the logo files;',
-      "// change those, not this. Each site's build includes only its own shop's file ('@logo-art' in",
-      '// vite.config.mjs).',
+      "// change those, not this ('@logo-art' in vite.config.mjs).",
       '//   name      the monogram and the name, for headers on light backgrounds',
-      '//   fullDark  with the line beneath ("From the hills"), for dark footers',
+      '//   fullDark  with the line beneath, for dark footers',
       '//   mark      the solid monogram, for small places',
       '//   line      the monogram in one colour (the colour of the text around it), for watermarks',
       `export const LOGO_ART = ${JSON.stringify(a)};`,
       '',
     ].join('\n'));
   }
-  // The admin and seller panels manage both shops, so they get both solid monograms (small)
+  // The admin and seller panels get the shop's solid monogram (small)
   fs.writeFileSync(path.join(ROOT, 'frontend', 'src', 'components', 'logoMarks.js'), [
-    "// Both shops' solid monograms (Kurinji Roots' KR, Agro's KA), for the admin and seller panels.",
+    "// The shop's solid monogram (the KA), for the admin and seller panels.",
     '// Generated with the logo files (brand/source/build.js); change those, not this.',
     `export const LOGO_MARKS = ${JSON.stringify(Object.fromEntries(Object.entries(art).map(([key, a]) => [key, a.mark])))};`,
     '',

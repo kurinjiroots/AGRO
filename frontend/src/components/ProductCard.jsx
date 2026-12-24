@@ -212,7 +212,7 @@ export default function ProductCard(props) {
   return sunny ? <SunnyCard {...props} /> : <ModernCard {...props} />;
 }
 
-// The modern premium card (Kurinji Roots): a tall photo that fills its frame and zooms gently on
+// The modern premium card: a tall photo that fills its frame and zooms gently on
 // hover, the offer and the heart on it; beneath, the category, the name, the stars, the price and
 // an "Add to cart" that is always there
 function ModernCard({ product, moveToCart = false }) {
