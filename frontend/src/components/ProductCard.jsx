@@ -28,6 +28,7 @@ import { Reveal } from './motion.jsx';
 import { brand } from '../brand.js';
 import { sunny } from './sunny.jsx';
 import { photoProps, tinyPhoto } from '../utils/photos.js';
+import { addedToCart } from '../utils/metaPixel.js';
 
 // A product without a photo shows on one of the shop's soft colours
 const TONES = brand.photoTones;
@@ -115,6 +116,7 @@ export function AddToCartButton({ product, move = false, ...props }) {
 
   function add() {
     dispatch(addItem({ id: product.id, qty: 1 }));
+    addedToCart(product, null, 1);
     if (move) dispatch(removeWish(product.id));
     else setAdded(true);
   }
@@ -290,7 +292,7 @@ export function QuickAdd({ product }) {
   else if (added) label = `Added: ${product.name}`;
   else if (allInCart) label = `All in cart: ${product.name}`;
   return (
-    <IconButton onClick={() => { dispatch(addItem({ id: product.id, qty: 1 })); setAdded(true); }} disabled={soldOut || allInCart} aria-label={label} data-quick-add={product.id} sx={sx}>
+    <IconButton onClick={() => { dispatch(addItem({ id: product.id, qty: 1 })); addedToCart(product, null, 1); setAdded(true); }} disabled={soldOut || allInCart} aria-label={label} data-quick-add={product.id} sx={sx}>
       {added ? <CheckIcon key="added" sx={{ fontSize: 22, animation: `pop .45s ${ease}` }} /> : <AddIcon sx={{ fontSize: 24 }} />}
     </IconButton>
   );
