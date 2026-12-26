@@ -165,7 +165,7 @@ function SunnyHero({ banners, settings, photos, spot, seedsLink }) {
           <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: brand.mint, color: 'primary.main', display: 'grid', placeItems: 'center', flexShrink: 0 }}><LocalShippingOutlinedIcon sx={{ fontSize: 22 }} /></Box>
           <Box>
             <Typography sx={{ fontWeight: 800, fontSize: '.95rem', lineHeight: 1.3 }}>Delivered to your door</Typography>
-            <Typography sx={{ color: 'text.secondary', fontSize: '.82rem', fontWeight: 600 }}>{freeOver ? `Free over ${freeOver}` : 'Packed with care'}</Typography>
+            <Typography sx={{ color: 'text.secondary', fontSize: '.82rem', fontWeight: 600 }}>{settings.free_delivery_all ? 'Free on every order' : freeOver ? `Free over ${freeOver}` : 'Packed with care'}</Typography>
           </Box>
         </FloatCard>
         {spot && (
